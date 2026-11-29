@@ -793,8 +793,8 @@ else:
         or "sends its input to a third-party QR service" in readme_text
     ):
         fail("README must accurately describe local QR encoding and must not claim the QR payload is sent to a third-party service.")
-    if "adsterra" in readme_text.lower() or "bicea.org" in readme_text.lower():
-        fail("README must not advertise or document a removed advertising provider.")
+    if "adsterra" not in readme_text.lower() or "guide articles" not in readme_text.lower():
+        fail("README must disclose that Adsterra advertising runs on the guide articles only.")
 
     # Keep the documented inventory synchronized with the actual homepage catalogue and sitemap.
     catalogue_match = re.search(r"const tools\s*=\s*\[(.*?)\n\];", home, flags=re.DOTALL)
