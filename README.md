@@ -13,7 +13,7 @@ BuyTools.si is a responsive collection of free browser-based utilities for image
 - PDF merge and page extraction, CSV ↔ JSON conversion, CSV table viewer/sorter with search and filtered export, regex tester, Markdown preview, text comparison and URL slug generator
 - Color contrast checker, HTML entity encoder, JSON-to-TypeScript starter generator, lorem ipsum generator, random number generator, and date difference calculator
 - Dedicated SEO landing pages for PDF merge/split, CSV/JSON conversion and CSV viewing, regex testing, Markdown preview, color contrast, UUIDs, JSON-to-TypeScript, percentage, timestamps and date differences
-- 40 interactive tool cards, 26 dedicated tool landing pages, and 9 practical SEO guides
+- 40 interactive tool cards, 26 dedicated tool landing pages, and 19 practical SEO guides
 - About, privacy, terms and third-party license-notice pages
 - XML sitemap, robots.txt, custom 404 page, favicon, and GitHub Pages deployment workflow
 - Automated quality checks for metadata, exact canonicals, sitemap coverage, internal links, tool renderer mappings and inline JavaScript syntax
@@ -47,7 +47,7 @@ node scripts/browser_smoke.mjs
 After each production deployment, the Pages workflow fetches every URL in `sitemap.xml` and verifies HTTP 200, a page title and the expected canonical URL.
 
 ## Monetization
-BuyTools.si currently runs no advertising network, third-party ad scripts, Smartlinks, Popunders, affiliate redirects or advertising trackers. The site prioritizes useful tools, privacy and organic discovery. Any future monetization change requires a separate review of the provider, actual creatives, privacy impact and visitor experience before deployment.
+The owner has enabled Adsterra advertising on the guide articles under /guides/ only. Tool pages run no advertising, and no Smartlinks, Popunders, affiliate redirects or other trackers are used. The ads are delivered by Adsterra and the site does not control individual creatives; creative categories can be restricted in the Adsterra account. Any additional ad format or placement should be reviewed first.
 
 ## Privacy
 Many image and text tools are designed to process data in the browser. QR content is encoded locally in the browser using qrcode-generator loaded on demand from jsDelivr. The library request does not include the QR payload, and the QR payload is not sent to a QR-generation service. Background removal loads a third-party library and model assets. See the [Privacy Policy](https://buytools.si/privacy/) for the exact providers and data-handling details.
