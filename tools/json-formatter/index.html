@@ -140,7 +140,9 @@ details{padding:13px 0;border-top:1px solid var(--line)}summary{cursor:pointer;f
 <ul><li>Use double quotes around every property name and string value.</li><li>Separate object properties and array items with commas.</li><li>Do not add a comma after the final property or item.</li><li>Match every opening brace and bracket with a closing one.</li><li>Remove JavaScript-only values such as <code>undefined</code>, functions and comments.</li></ul>
 <p>For a longer explanation with additional examples, read the <a href="/guides/format-json-online/">JSON formatting and validation guide</a>.</p>
 </section>
-<section class="content-card" id="faq"><h2>Frequently asked questions</h2>
+<section class="content-card" id="faq"><h2>JSON formatting: what valid, readable JSON looks like</h2>
+<p>JSON formatting means adding consistent indentation and line breaks so the structure is easy to scan without changing the data. Valid JSON uses double quotes around every key and string, allows no trailing commas, and has six value types: object, array, string, number, boolean and null. Paste your JSON into the formatter above to pretty-print it with clean indentation and validate it at the same time. If the syntax is broken, the checker reports where parsing failed so you can fix the exact line instead of hunting through the whole file.</p>
+<h2>Frequently asked questions</h2>
 <details><summary>Does formatting change my JSON data?</summary><p>Formatting changes whitespace and indentation only. It does not change the JSON data structure.</p></details>
 <details><summary>How do I find an error in invalid JSON?</summary><p>Paste the JSON and select Validate. The tool reports the detected error category and, when the browser provides a usable error position, the line and column to inspect.</p></details>
 <details><summary>Is my JSON uploaded to a server?</summary><p>No. JSON parsing, formatting and minification run locally in your browser. The text is not sent to BuyTools.si by this page.</p></details>
