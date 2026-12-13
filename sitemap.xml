@@ -278,11 +278,11 @@
   <url><loc>https://buytools.si/guides/etag-vs-last-modified-conditional-http-requests/</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://buytools.si/guides/dns-a-aaaa-cname-records-explained/</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://buytools.si/guides/robots-txt-crawl-directives-not-access-control/</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://buytools.si/guides/json-patch-vs-merge-patch/</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://buytools.si/guides/uuid-v4-vs-v7-which-version-to-use/</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://buytools.si/guides/csv-quoting-commas-quotes-and-line-breaks-explained/</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://buytools.si/guides/http-redirects-301-302-307-308-method-behavior/</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://buytools.si/guides/etag-vs-last-modified-conditional-http-requests/</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://buytools.si/guides/dns-a-aaaa-cname-records-explained/</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://buytools.si/guides/robots-txt-crawl-directives-not-access-control/</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/json-lines-ndjson-format-explained/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/base32-vs-base64-encoding-explained/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/npm-semver-caret-vs-tilde-ranges/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/http-401-vs-403-vs-407-explained/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/utf-16-vs-utf-8-code-units-and-surrogate-pairs/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/excel-1900-vs-1904-date-system/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/tar-vs-zip-archive-format-differences/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>
