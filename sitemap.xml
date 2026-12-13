@@ -285,4 +285,11 @@
   <url><loc>https://buytools.si/guides/utf-16-vs-utf-8-code-units-and-surrogate-pairs/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://buytools.si/guides/excel-1900-vs-1904-date-system/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://buytools.si/guides/tar-vs-zip-archive-format-differences/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/yaml-anchors-aliases-and-merge-keys-explained/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/unicode-normalization-nfc-nfd-nfkc-explained/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/sql-window-functions-over-partition-by-explained/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/git-reset-vs-revert-vs-restore-explained/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/webhook-signature-verification-hmac-explained/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/rate-limiting-algorithms-token-bucket-vs-leaky-bucket-explained/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/regex-capturing-non-capturing-and-named-groups-explained/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>
