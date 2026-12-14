@@ -292,4 +292,11 @@
   <url><loc>https://buytools.si/guides/webhook-signature-verification-hmac-explained/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://buytools.si/guides/rate-limiting-algorithms-token-bucket-vs-leaky-bucket-explained/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://buytools.si/guides/regex-capturing-non-capturing-and-named-groups-explained/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://buytools.si/guides/websocket-vs-server-sent-events-vs-long-polling/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/ssh-key-types-ed25519-vs-rsa-explained/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/passkeys-and-webauthn-explained/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/dns-ttl-and-propagation-explained/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/css-flexbox-vs-grid-when-to-use-each/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/json-ld-structured-data-schema-org-explained/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/http-range-requests-206-partial-content-explained/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
