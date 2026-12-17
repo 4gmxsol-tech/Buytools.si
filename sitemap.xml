@@ -357,4 +357,6 @@
   <url><loc>https://buytools.si/guides/iban-structure-and-checksum-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://buytools.si/guides/gs1-upc-ean-barcodes-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://buytools.si/guides/rfc-3339-vs-iso-8601-timestamps-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <url><loc>https://buytools.si/guides/punycode-and-internationalized-domain-names-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
