@@ -343,4 +343,11 @@
   <url><loc>https://buytools.si/guides/openssl-s-client-tls-connection-testing-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://buytools.si/guides/imagemagick-command-line-basics-resize-crop-and-convert/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://buytools.si/guides/7z-format-and-archive-options-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/hard-links-vs-symbolic-links-ln-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/chown-chgrp-file-ownership-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/shell-quoting-single-double-and-ansi-c-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/ssh-port-forwarding-local-remote-and-dynamic-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/file-timestamps-atime-mtime-ctime-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/path-and-environment-variables-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/shell-redirection-file-descriptors-2>&1-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
