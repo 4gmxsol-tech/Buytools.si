@@ -335,4 +335,12 @@
   <url><loc>https://buytools.si/guides/sqlite3-cli-dot-commands-explained/</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://buytools.si/guides/ffmpeg-streams-maps-and-filters-explained/</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://buytools.si/guides/curl-command-line-explained/</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <url><loc>https://buytools.si/guides/xargs-explained-build-command-lines-from-stdin/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/wget-command-line-downloads-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/ssh-config-file-explained-hosts-proxyjump-and-keys/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/awk-field-processing-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/openssl-s-client-tls-connection-testing-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/imagemagick-command-line-basics-resize-crop-and-convert/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/7z-format-and-archive-options-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
