@@ -349,7 +349,7 @@
   <url><loc>https://buytools.si/guides/ssh-port-forwarding-local-remote-and-dynamic-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://buytools.si/guides/file-timestamps-atime-mtime-ctime-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://buytools.si/guides/path-and-environment-variables-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://buytools.si/guides/shell-redirection-file-descriptors-2>&1-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/shell-redirection-file-descriptors-2&gt;&amp;1-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 
   <url><loc>https://buytools.si/guides/csv-rfc-4180-quoting-and-escaped-fields-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://buytools.si/guides/json-lines-ndjson-explained/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
