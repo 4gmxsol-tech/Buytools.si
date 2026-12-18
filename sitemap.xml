@@ -13,7 +13,7 @@
   <url><loc>https://buytools.si/guides/format-json-online/</loc><lastmod>2026-11-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://buytools.si/shop/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://buytools.si/about/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://buytools.si/privacy/</loc><lastmod>2026-11-29</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://buytools.si/privacy/</loc><lastmod>2026-12-10</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://buytools.si/terms/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://buytools.si/licenses/</loc><lastmod>2026-11-08</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://buytools.si/tools/pdf-merger/</loc><lastmod>2026-11-06</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -367,4 +367,18 @@
   <url><loc>https://buytools.si/guides/glob-patterns-vs-regex/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://buytools.si/guides/posix-signals-sigterm-sigkill-sigint/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://buytools.si/guides/locale-and-lc-variables-explained/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <url><loc>https://buytools.si/guides/sed-substitute-delete-and-edit-in-place/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <url><loc>https://buytools.si/guides/grep-patterns-options-and-exit-codes/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <url><loc>https://buytools.si/guides/find-name-size-time-and-exec/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <url><loc>https://buytools.si/guides/df-vs-du-why-free-space-disagrees/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <url><loc>https://buytools.si/guides/ssh-agent-and-key-passphrases-explained/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <url><loc>https://buytools.si/guides/systemctl-units-enable-and-status/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <url><loc>https://buytools.si/guides/journalctl-read-and-filter-systemd-logs/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>

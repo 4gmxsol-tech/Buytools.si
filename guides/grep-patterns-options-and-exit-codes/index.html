@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>grep: Patterns, Options and Exit Codes | BuyTools.si</title><meta name="description" content="grep returns matching lines, an exit code and nothing else. How basic and extended patterns differ, what -r, --include, -l and -c return, and what exit 2 means.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/grep-patterns-options-and-exit-codes/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="grep: Patterns, Options and Exit Codes | BuyTools.si">
+<meta property="og:description" content="grep returns matching lines, an exit code and nothing else. How basic and extended patterns differ, what -r, --include, -l and -c return, and what exit 2 means."><meta property="og:url" content="https://buytools.si/guides/grep-patterns-options-and-exit-codes/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "grep: Patterns, Options and Exit Codes", "description": "grep returns matching lines, an exit code and nothing else. How basic and extended patterns differ, what -r, --include, -l and -c return, and what exit 2 means.", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "mainEntityOfPage": "https://buytools.si/guides/grep-patterns-options-and-exit-codes/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "grep: Patterns, Options and Exit Codes", "item": "https://buytools.si/guides/grep-patterns-options-and-exit-codes/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">grep: Patterns, Options and Exit Codes</li></ol></nav>
+<main class="wrap">
+<h1>grep: Patterns, Options and Exit Codes</h1>
+<p>
+<strong>grep prints every line that matches a pattern and returns an exit status that scripts depend on: 0 when at least one line was selected, 1 when none were, and 2 when something went wrong. Knowing those three numbers is what lets you use grep as a test instead of a viewer.</strong>
+</p>
+<h2>What do the exit codes mean?</h2>
+<p>The manual page is explicit: the exit status is 0 if a line was selected, 1 if no lines were selected, and 2 if an error occurred. A missing file therefore returns 2, not 1, and a script that only checks for non-zero cannot tell an empty result from a broken command.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<ul>
+<li><code>grep -q pattern file</code> stops at the first match and returns the status without printing anything, which is the usual form inside an <code>if</code>.</li>
+<li><code>grep -c pattern file</code> prints the count of matching lines and still returns 1 when the count is zero.</li>
+<li>Piping into <code>grep -q</code> can close the pipe early, so a producer may report a broken pipe on stderr.</li>
+</ul>
+<h2>Basic or extended regular expressions?</h2>
+<table>
+<thead>
+<tr><th>Mode</th><th>Flag</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Basic (BRE)</td><td>none</td><td><code>+ ? | ( ) { }</code> are literal; prefix with a backslash to get their special meaning</td></tr>
+<tr><td>Extended (ERE)</td><td><code>-E</code> or <code>-e</code></td><td><code>+ ? | ( ) { }</code> are special without backslashes</td></tr>
+<tr><td>Fixed string</td><td><code>-F</code></td><td>No regex at all, every character is literal, and it is the fastest mode</td></tr>
+<tr><td>Perl (PCRE)</td><td><code>-P</code></td><td>GNU grep only: lookarounds, non-greedy quantifiers, \d and \w classes</td></tr>
+</tbody>
+</table>
+<p>A pattern written for ERE and run without -E silently behaves differently: <code>grep 'a|b'</code> searches for the literal text <code>a|b</code>, which is a classic way to get zero results from a file that clearly contains matches.</p>
+<h2>How do you search a directory tree?</h2>
+<ul>
+<li><code>grep -r pattern dir</code> follows symlinks given on the command line but not ones found inside the tree; <code>-R</code> follows all of them.</li>
+<li><code>--include='*.py'</code> and <code>--exclude-dir=.git</code> keep the search to the files you mean.</li>
+<li><code>-l</code> prints only the names of files with a match, and <code>-L</code> the names without one.</li>
+<li><code>-n</code> prefixes each line with its line number, and <code>-H</code> keeps the filename when only one file is searched.</li>
+</ul>
+<h2>How do you count and reshape output?</h2>
+<ul>
+<li><code>-o</code> prints only the matching part, one match per line, which turns grep into a crude extractor.</li>
+<li><code>-v</code> inverts the match and prints the lines that do not match.</li>
+<li><code>-m 3</code> stops after three matching lines, which is handy on a huge log.</li>
+<li><code>-i</code> ignores case, and <code>-w</code> matches whole words only, so <code>-w cat</code> does not match <code>concatenate</code>.</li>
+</ul>
+<h2>Why does grep say binary file matches?</h2>
+<p>When the input contains a NUL byte, grep stops printing the line and reports a binary match instead. <code>grep -a</code> treats the file as text, and <code>grep -I</code> skips binary files entirely, which is usually what you want when searching a mixed directory.</p>
+<h2>Frequently asked questions</h2>
+<h3>What is the difference between grep -r and grep -R?</h3>
+<p>-r follows symlinks only when they are named on the command line, while -R follows every symlink it finds, which can loop or wander into mounted filesystems.</p>
+<h3>Why did grep find nothing in a file I know matches?</h3>
+<p>The most common causes are a pattern written for extended syntax without -E, an unexpected case difference, or CRLF line endings from a Windows file.</p>
+<h3>Can grep search compressed files?</h3>
+<p>GNU grep has <code>-z</code> for NUL-separated records, but compressed input needs <code>zgrep</code> or an explicit decompression step.</p>
+<h3>How do I search for a string starting with a dash?</h3>
+<p>Use <code>grep -- '-pattern' file</code>, or put the pattern in a variable, so the dash is not read as an option.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/grep.1.html">grep(1), Linux manual page</a>
+<a href="https://www.gnu.org/software/grep/manual/grep.html">GNU grep manual</a>
+</p>
+<p>
+<a class="cta" href="/tools/regex-tester/">Test a pattern in the free Regex Tester</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/sed-substitute-delete-and-edit-in-place/">sed: substitute, delete and edit in place</a>
+</li>
+<li>
+<a href="/guides/regex-cheat-sheet-for-beginners/">Regular expressions cheat sheet</a>
+</li>
+<li>
+<a href="/guides/ripgrep-rg-explained/">ripgrep (rg) explained</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>

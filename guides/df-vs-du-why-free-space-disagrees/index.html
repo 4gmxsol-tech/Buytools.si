@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>df vs du: Why Free Space Disagrees | BuyTools.si</title><meta name="description" content="df reads the filesystem&#x27;s own counters, du adds up the files it can see. Why they disagree: deleted-but-open files, the 5% root reserve and mount boundaries.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/df-vs-du-why-free-space-disagrees/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="df vs du: Why Free Space Disagrees | BuyTools.si">
+<meta property="og:description" content="df reads the filesystem&#x27;s own counters, du adds up the files it can see. Why they disagree: deleted-but-open files, the 5% root reserve and mount boundaries."><meta property="og:url" content="https://buytools.si/guides/df-vs-du-why-free-space-disagrees/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "df vs du: Why Free Space Disagrees", "description": "df reads the filesystem's own counters, du adds up the files it can see. Why they disagree: deleted-but-open files, the 5% root reserve and mount boundaries.", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "mainEntityOfPage": "https://buytools.si/guides/df-vs-du-why-free-space-disagrees/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "df vs du: Why Free Space Disagrees", "item": "https://buytools.si/guides/df-vs-du-why-free-space-disagrees/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">df vs du: Why Free Space Disagrees</li></ol></nav>
+<main class="wrap">
+<h1>df vs du: Why Free Space Disagrees</h1>
+<p>
+<strong>df asks the mounted filesystem how many blocks are used, while du walks a directory and adds up the size of every file it can reach. They measure different things, so a gap between them is normal, and the size of the gap usually points at one of five causes.</strong>
+</p>
+<h2>What does df measure?</h2>
+<p>df reads the filesystem's own accounting, the same numbers behind the totals it reports for size, used and available. It needs no read permission on the files, so it works on a directory you cannot list, and it reports free space after the filesystem's reserved blocks are taken out. <code>df -h</code> scales the numbers, <code>df -i</code> reports inode use instead of blocks, <code>df -T</code> adds the filesystem type and <code>df -x tmpfs</code> hides the ones you do not care about.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>What does du measure?</h2>
+<p>du walks the tree and sums the disk blocks each file actually occupies. It needs read permission, it counts a hard-linked file once per link unless you pass <code>-l</code>, it does not follow symlinks by default, and it crosses into other mounted filesystems unless you pass <code>-x</code>. <code>du -h --max-depth=1 /var</code> gives a per-directory breakdown, and <code>du --apparent-size</code> reports file length instead of allocated blocks.</p>
+<h2>Why is there space missing?</h2>
+<table>
+<thead>
+<tr><th>Cause</th><th>What you see</th></tr>
+</thead>
+<tbody>
+<tr><td>Deleted file still open</td><td>df shows the space used, du cannot find it: the inode survives until the process closes it</td></tr>
+<tr><td>Reserved blocks</td><td>df reports less available space than size minus used, because ext4 reserves 5% for root by default</td></tr>
+<tr><td>Filesystem overhead</td><td>Journals, inode tables and metadata occupy blocks that belong to no file</td></tr>
+<tr><td>Permission denied</td><td>du skips subtrees it cannot read and quietly reports a smaller total</td></tr>
+<tr><td>Sparse files</td><td>du counts the blocks allocated, while <code>--apparent-size</code> counts the logical length</td></tr>
+<tr><td>Separate mounts</td><td>du without -x adds up files that live on another filesystem, while df reports one filesystem at a time</td></tr>
+</tbody>
+</table>
+<p>The 5% reserve is a default, not a law: mke2fs sets 5% of blocks aside for the super-user so daemons can still write when the filesystem is full, and <code>mke2fs -m 1</code> changes it on a new filesystem.</p>
+<h2>How do you check the usual suspects?</h2>
+<ol>
+<li><code>df -h</code> to see the filesystem total, used and available, then <code>df -i</code> to rule out running out of inodes rather than blocks.</li>
+<li><code>du -xh --max-depth=1 / | sort -h</code> to find the directories that grew, staying on one filesystem.</li>
+<li><code>lsof +L1</code> to list deleted files that a process still holds open, the classic reason a service keeps writing after you removed its log.</li>
+<li>For a container or a deleted-and-recreated directory, compare the mount point df reports with the path you are measuring; they may not be the same filesystem.</li>
+</ol>
+<h2>Does emptying the trash fix a full disk?</h2>
+<p>Only if the files are inside the tree you measured. Space freed in a different filesystem, or held open by a process, does not appear in df until the last handle closes. Restarting the process that holds a deleted file is often what actually returns the space.</p>
+<h2>Frequently asked questions</h2>
+<h3>Why is df smaller than the disk's advertised capacity?</h3>
+<p>Filesystem metadata, the journal and the reserved blocks all consume space before any file exists, and drive vendors count decimal gigabytes while df counts binary units.</p>
+<h3>Does du count hard links twice?</h3>
+<p>No. du counts a file once and reports later links as zero unless you pass -l, which is why totals can look low on a tree with many links.</p>
+<h3>What does the Use% column include?</h3>
+<p>It compares used blocks with used plus available, so the reserved blocks are already excluded from the percentage.</p>
+<h3>Why does du fail with permission denied?</h3>
+<p>It needs read access to each directory it descends. Run it with sudo when you are measuring a system tree, or accept a smaller total.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/df.1.html">df(1), Linux manual page</a>
+<a href="https://man7.org/linux/man-pages/man1/du.1.html">du(1), Linux manual page</a>
+<a href="https://man7.org/linux/man-pages/man8/mke2fs.8.html">mke2fs(8): reserved blocks default to 5%</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Work through the numbers in the Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/find-name-size-time-and-exec/">find: name, size, time and -exec</a>
+</li>
+<li>
+<a href="/guides/file-timestamps-atime-mtime-ctime-explained/">File timestamps: atime, mtime and ctime</a>
+</li>
+<li>
+<a href="/guides/umask-explained-default-file-permissions-in-linux/">umask and default file permissions</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>

@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>systemctl: Units, enable and Status | BuyTools.si</title><meta name="description" content="systemctl talks to systemd about units. What enable adds that start does not, where unit files live, when daemon-reload is needed and how drop-ins work.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/systemctl-units-enable-and-status/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="systemctl: Units, enable and Status | BuyTools.si">
+<meta property="og:description" content="systemctl talks to systemd about units. What enable adds that start does not, where unit files live, when daemon-reload is needed and how drop-ins work."><meta property="og:url" content="https://buytools.si/guides/systemctl-units-enable-and-status/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "systemctl: Units, enable and Status", "description": "systemctl talks to systemd about units. What enable adds that start does not, where unit files live, when daemon-reload is needed and how drop-ins work.", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "mainEntityOfPage": "https://buytools.si/guides/systemctl-units-enable-and-status/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "systemctl: Units, enable and Status", "item": "https://buytools.si/guides/systemctl-units-enable-and-status/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">systemctl: Units, enable and Status</li></ol></nav>
+<main class="wrap">
+<h1>systemctl: Units, enable and Status</h1>
+<p>
+<strong>systemctl is the client for systemd, and almost every confusing moment with it comes from one distinction: starting a unit runs it now, while enabling it only makes systemd start it at the next boot. The unit file itself says which of those applies, through its [Install] section.</strong>
+</p>
+<h2>What is a unit?</h2>
+<p>A unit is a configuration file that describes something systemd manages. Services end in <code>.service</code>, timers in <code>.timer</code>, sockets in <code>.socket</code> and grouping targets in <code>.target</code>. The <code>[Unit]</code> section carries ordering and dependencies, <code>[Service]</code> holds the command and restart policy, and <code>[Install]</code> names the targets that enable the unit.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>What is the difference between enable and start?</h2>
+<table>
+<thead>
+<tr><th>Command</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>systemctl start x</code></td><td>Runs the unit now, nothing changes for the next boot</td></tr>
+<tr><td><code>systemctl enable x</code></td><td>Creates the symlinks named in [Install] so the unit starts at boot; does not start it now</td></tr>
+<tr><td><code>systemctl enable --now x</code></td><td>Does both, which is the usual intent</td></tr>
+<tr><td><code>systemctl disable x</code></td><td>Removes those symlinks; a running unit keeps running</td></tr>
+<tr><td><code>systemctl mask x</code></td><td>Links the unit to /dev/null so nothing can start it, even as a dependency</td></tr>
+</tbody>
+</table>
+<h2>Where do unit files live?</h2>
+<ul>
+<li><code>/etc/systemd/system</code> is for the administrator and wins over the rest.</li>
+<li><code>/run/systemd/system</code> is for units generated at runtime and disappears on reboot.</li>
+<li><code>/usr/lib/systemd/system</code> (or <code>/lib/systemd/system</code>) belongs to packages and is overwritten on upgrade.</li>
+<li><code>systemctl cat x</code> prints the effective unit plus every drop-in that applies, in the order they are read.</li>
+</ul>
+<h2>When do I need daemon-reload?</h2>
+<p>After you edit, add or remove a unit file on disk, because systemd keeps the parsed unit in memory. Enabling, starting or stopping a unit does not need it, and <code>systemctl edit x</code> reloads automatically after saving. Forgetting the reload is why a corrected unit file sometimes appears to change nothing.</p>
+<h2>How do you read a unit's state?</h2>
+<p><code>systemctl status x</code> shows the active state, the main process, the last exit code and the most recent log lines, which is usually enough to tell a crash loop from a clean exit. <code>is-active</code>, <code>is-enabled</code> and <code>is-failed</code> print one word and return a matching exit code for scripts, and <code>systemctl --failed</code> lists everything that is not running cleanly.</p>
+<h2>Frequently asked questions</h2>
+<h3>Why does my service start and immediately stop?</h3>
+<p>A <code>Type=simple</code> unit is considered started as soon as the process is forked, so a process that exits at once looks like a failure. Check <code>systemctl status</code> and <code>journalctl -u</code> for the exit code and the last lines it printed.</p>
+<h3>Where do the logs go?</h3>
+<p>Into the journal. <code>journalctl -u x</code> shows that unit's entries, and <code>-f</code> follows them live.</p>
+<h3>What is the difference between restart and reload?</h3>
+<p><code>restart</code> stops and starts the process. <code>reload</code> runs the unit's ExecReload command, usually a signal that makes the process re-read its configuration without dropping connections.</p>
+<h3>How do I change one setting without editing the packaged unit?</h3>
+<p><code>systemctl edit x</code> creates a drop-in under <code>/etc/systemd/system/x.service.d/</code>, which overrides only the directives you write there.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/systemctl.1.html">systemctl(1), Linux manual page</a>
+<a href="https://man7.org/linux/man-pages/man5/systemd.unit.5.html">systemd.unit(5), Linux manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Inspect config files in the Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/journalctl-read-and-filter-systemd-logs/">journalctl: read and filter systemd logs</a>
+</li>
+<li>
+<a href="/guides/systemd-timers-vs-cron-explained/">systemd timers vs cron</a>
+</li>
+<li>
+<a href="/guides/shell-exit-codes-explained/">Shell exit codes explained</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>

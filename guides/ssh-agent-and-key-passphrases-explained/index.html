@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>ssh-agent and Key Passphrases Explained | BuyTools.si</title><meta name="description" content="The agent holds unlocked keys and answers authentication for you. How SSH_AUTH_SOCK, ssh-add -t and forwarding work, and why forwarding is a risk.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/ssh-agent-and-key-passphrases-explained/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="ssh-agent and Key Passphrases Explained | BuyTools.si">
+<meta property="og:description" content="The agent holds unlocked keys and answers authentication for you. How SSH_AUTH_SOCK, ssh-add -t and forwarding work, and why forwarding is a risk."><meta property="og:url" content="https://buytools.si/guides/ssh-agent-and-key-passphrases-explained/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "ssh-agent and Key Passphrases Explained", "description": "The agent holds unlocked keys and answers authentication for you. How SSH_AUTH_SOCK, ssh-add -t and forwarding work, and why forwarding is a risk.", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "mainEntityOfPage": "https://buytools.si/guides/ssh-agent-and-key-passphrases-explained/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "ssh-agent and Key Passphrases Explained", "item": "https://buytools.si/guides/ssh-agent-and-key-passphrases-explained/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">ssh-agent and Key Passphrases Explained</li></ol></nav>
+<main class="wrap">
+<h1>ssh-agent and Key Passphrases Explained</h1>
+<p>
+<strong>ssh-agent is a small background program that keeps your private keys unlocked and signs authentication challenges on request. Your shell reaches it through the socket named in SSH_AUTH_SOCK, so the key never has to be typed or copied again while the agent holds it.</strong>
+</p>
+<h2>What does the agent actually hold?</h2>
+<p>Private keys, decrypted, in memory. When a server asks for proof of identity, ssh sends the request to the agent, which signs it with the matching key. The agent never hands the key itself to ssh or to the server, and it is identified by the Unix socket path stored in <code>SSH_AUTH_SOCK</code>, so any process that can read that variable and reach the socket can ask it to sign.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>How do you start it and load a key?</h2>
+<ol>
+<li>Start it in the current shell with <code>eval "$(ssh-agent -s)"</code>, which prints the commands that set <code>SSH_AUTH_SOCK</code> and <code>SSH_AGENT_PID</code>.</li>
+<li>Add a key with <code>ssh-add ~/.ssh/id_ed25519</code>; it asks for the passphrase once.</li>
+<li>Check what is loaded with <code>ssh-add -l</code>, which lists fingerprints, or <code>ssh-add -L</code> for the public keys themselves.</li>
+<li>Remove everything with <code>ssh-add -D</code>, and stop the agent with <code>ssh-agent -k</code>.</li>
+</ol>
+<h2>How long should a key stay loaded?</h2>
+<p><code>ssh-add -t 3600 ~/.ssh/id_ed25519</code> loads the key for an hour and forgets it afterwards, which is the useful middle ground between retyping a passphrase all day and leaving the key loaded until logout. The agent itself accepts a default maximum lifetime with <code>-t life</code> when it starts, and a lifetime set per identity with ssh-add overrides that default.</p>
+<h2>Is agent forwarding safe?</h2>
+<p>Forwarding makes the agent socket available on the remote host, so anything running there, including root and anyone who can read your session, can use your keys to authenticate elsewhere while you are connected. It is convenient for hopping between servers and it is a real risk on a shared or untrusted machine. A <code>ProxyJump</code> entry in <code>~/.ssh/config</code> reaches the far host through the near one without exposing the socket, which is why it is the better default.</p>
+<h2>Can ssh add keys to the agent automatically?</h2>
+<p>Yes. <code>AddKeysToAgent yes</code> in a host block of <code>~/.ssh/config</code> loads the identity the first time it is used, and <code>confirm</code> or <code>ask</code> make it prompt first. On macOS, <code>ssh-add --apple-use-keychain</code> stores the passphrase in the login keychain so the key survives a reboot without a terminal session.</p>
+<h2>Frequently asked questions</h2>
+<h3>Why does git ask for a passphrase when ssh does not?</h3>
+<p>The git process probably does not inherit SSH_AUTH_SOCK, which happens when a GUI app is launched outside your shell session or when you changed shells after starting the agent.</p>
+<h3>Does the agent survive a logout?</h3>
+<p>No. A plain ssh-agent dies with the session. A systemd user unit or a macOS launch agent is the usual way to keep one per login session.</p>
+<h3>How do I see which key a server accepted?</h3>
+<p>Run ssh with <code>-v</code> and read the lines about offering and accepting keys, which name the fingerprint in use.</p>
+<h3>Can I use one agent for several keys?</h3>
+<p>Yes, and <code>IdentitiesOnly yes</code> with an explicit IdentityFile stops ssh from offering every loaded key to every server.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/ssh-agent.1.html">ssh-agent(1), Linux manual page</a>
+<a href="https://man7.org/linux/man-pages/man1/ssh-add.1.html">ssh-add(1), Linux manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Inspect config and keys in the Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/ssh-key-types-ed25519-vs-rsa-explained/">SSH keys: Ed25519 vs RSA</a>
+</li>
+<li>
+<a href="/guides/ssh-config-file-explained-hosts-proxyjump-and-keys/">ssh config file explained</a>
+</li>
+<li>
+<a href="/guides/ssh-port-forwarding-local-remote-and-dynamic-explained/">SSH port forwarding: local, remote and dynamic</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>

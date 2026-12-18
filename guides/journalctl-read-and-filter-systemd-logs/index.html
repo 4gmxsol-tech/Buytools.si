@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>journalctl: Read and Filter Logs | BuyTools.si</title><meta name="description" content="The systemd journal is binary and indexed, so you filter it instead of grepping it. Storage modes, -u, -b, --since, -p and how to cap the space it uses.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/journalctl-read-and-filter-systemd-logs/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="journalctl: Read and Filter Logs | BuyTools.si">
+<meta property="og:description" content="The systemd journal is binary and indexed, so you filter it instead of grepping it. Storage modes, -u, -b, --since, -p and how to cap the space it uses."><meta property="og:url" content="https://buytools.si/guides/journalctl-read-and-filter-systemd-logs/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "journalctl: Read and Filter Logs", "description": "The systemd journal is binary and indexed, so you filter it instead of grepping it. Storage modes, -u, -b, --since, -p and how to cap the space it uses.", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "mainEntityOfPage": "https://buytools.si/guides/journalctl-read-and-filter-systemd-logs/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "journalctl: Read and Filter Logs", "item": "https://buytools.si/guides/journalctl-read-and-filter-systemd-logs/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">journalctl: Read and Filter Logs</li></ol></nav>
+<main class="wrap">
+<h1>journalctl: Read and Filter systemd Logs</h1>
+<p>
+<strong>journalctl reads the systemd journal, a binary log with indexed fields, so the useful approach is to filter by unit, boot, time or priority rather than to scroll. Where those logs live depends on one setting: whether the persistent journal directory exists.</strong>
+</p>
+<h2>Where does the journal store logs?</h2>
+<p>In memory under <code>/run/log/journal</code>, or on disk under <code>/var/log/journal</code>. The <code>Storage=</code> setting in <code>journald.conf</code> decides: <code>volatile</code> keeps everything in RAM and loses it at reboot, <code>persistent</code> writes to disk, <code>none</code> drops the data, and <code>auto</code> behaves like persistent only when <code>/var/log/journal</code> already exists.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>How do you filter by unit, boot and time?</h2>
+<ul>
+<li><code>-u nginx</code> limits output to one unit, and <code>-u a -u b</code> to several.</li>
+<li><code>-b</code> shows the current boot, <code>-b -1</code> the one before, and <code>--list-boots</code> numbers them.</li>
+<li><code>--since '2026-12-18 09:00' --until '2026-12-18 10:00'</code> narrows to a window, and <code>--since today</code> is accepted shorthand.</li>
+<li><code>-p err</code> shows errors and worse, and <code>-p warning</code> widens that to warnings.</li>
+<li><code>-g pattern</code> greps the message text, which is the supported way to search rather than piping to grep.</li>
+</ul>
+<h2>How do you follow logs live?</h2>
+<p><code>journalctl -u x -f</code> follows a unit, and <code>-n 100</code> shows the last hundred lines before it starts. <code>-o short-iso</code> adds full timestamps, <code>-o json</code> gives one JSON object per entry with every field, and <code>--no-pager</code> keeps the output plain for scripts.</p>
+<h2>How much disk space may the journal use?</h2>
+<p><code>journalctl --disk-usage</code> prints the current total. The limits come from <code>journald.conf</code>: <code>SystemMaxUse</code> defaults to 10% of the filesystem and <code>SystemKeepFree</code> to 5%, with both defaults capped at 4G, and systemd applies whichever limit is smaller. To shrink it now, <code>journalctl --vacuum-size=500M</code> or <code>--vacuum-time=2weeks</code> removes old entries until the target is met.</p>
+<h2>How do you make logging persistent?</h2>
+<ol>
+<li>Create the directory: <code>mkdir -p /var/log/journal</code>.</li>
+<li>Restart the daemon: <code>systemctl restart systemd-journald</code>.</li>
+<li>Or set <code>Storage=persistent</code> in <code>/etc/systemd/journald.conf</code> and run <code>journalctl --flush</code> to move the volatile data to disk.</li>
+</ol>
+<p>With the directory in place, the next boot keeps its logs, and <code>journalctl -b -1</code> becomes useful for diagnosing a machine that failed to come up cleanly.</p>
+<h2>Frequently asked questions</h2>
+<h3>Why are the logs empty after a reboot?</h3>
+<p>The journal was in volatile storage, so everything lived in RAM. Create /var/log/journal or set Storage=persistent to keep it.</p>
+<h3>Can I grep the journal with grep?</h3>
+<p>You can, but <code>journalctl -g pattern</code> filters before printing and keeps the field structure, and it is much faster on a large journal.</p>
+<h3>How do I see only kernel messages?</h3>
+<p>Use <code>journalctl -k</code>, which is equivalent to filtering on the kernel facility and is the replacement for reading dmesg.</p>
+<h3>Does vacuuming break anything?</h3>
+<p>It removes old journal files permanently. If the entries are needed for an audit, forward them to a remote collector before shrinking the local journal.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/journalctl.1.html">journalctl(1), Linux manual page</a>
+<a href="https://man7.org/linux/man-pages/man5/journald.conf.5.html">journald.conf(5): Storage and size limits</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Convert and inspect log data in the Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/systemctl-units-enable-and-status/">systemctl: units, enable and status</a>
+</li>
+<li>
+<a href="/guides/systemd-timers-vs-cron-explained/">systemd timers vs cron</a>
+</li>
+<li>
+<a href="/guides/convert-timestamps-in-log-files/">Convert timestamps in log files</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>

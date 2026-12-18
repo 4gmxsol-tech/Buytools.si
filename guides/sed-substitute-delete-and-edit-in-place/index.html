@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>sed: Substitute, Delete and Edit in Place | BuyTools.si</title><meta name="description" content="sed copies each line, applies your command and prints the result. How s/// flags, address ranges and the -i in-place edit behave, and why BSD sed differs.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/sed-substitute-delete-and-edit-in-place/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="sed: Substitute, Delete and Edit in Place | BuyTools.si">
+<meta property="og:description" content="sed copies each line, applies your command and prints the result. How s/// flags, address ranges and the -i in-place edit behave, and why BSD sed differs."><meta property="og:url" content="https://buytools.si/guides/sed-substitute-delete-and-edit-in-place/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "sed: Substitute, Delete and Edit in Place", "description": "sed copies each line, applies your command and prints the result. How s/// flags, address ranges and the -i in-place edit behave, and why BSD sed differs.", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "mainEntityOfPage": "https://buytools.si/guides/sed-substitute-delete-and-edit-in-place/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "sed: Substitute, Delete and Edit in Place", "item": "https://buytools.si/guides/sed-substitute-delete-and-edit-in-place/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">sed: Substitute, Delete and Edit in Place</li></ol></nav>
+<main class="wrap">
+<h1>sed: Substitute, Delete and Edit in Place</h1>
+<p>
+<strong>sed is a stream editor: it reads its input one line at a time, applies the command you give it and writes the result to standard output. The file on disk is not touched unless you pass -i, and that in-place edit is where GNU sed and the BSD sed on macOS differ.</strong>
+</p>
+<h2>What does sed do to a file?</h2>
+<p>It copies the input to the output, line by line, changing only the lines your command selects. A command has an optional address that decides which lines it applies to and an action that runs on them, and the result goes to stdout. Running <code>sed 's/foo/bar/' notes.txt</code> prints the edited text and leaves <code>notes.txt</code> exactly as it was, which makes it safe to test a substitution before you commit to it.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>How do you replace text with s///?</h2>
+<p>The substitute command takes a pattern, a replacement and optional flags: <code>s/old/new/</code> replaces the first match on each selected line, and <code>s/old/new/g</code> replaces every match. The delimiter does not have to be a slash, so <code>s|/usr/local|/opt|g</code> avoids a forest of backslashes when the pattern contains paths.</p>
+<table>
+<thead>
+<tr><th>Flag</th><th>Effect</th></tr>
+</thead>
+<tbody>
+<tr><td><code>g</code></td><td>Replace every match on the line, not just the first</td></tr>
+<tr><td><code>p</code></td><td>Print the line when it changed, normally paired with <code>-n</code></td></tr>
+<tr><td><code>I</code> or <code>i</code></td><td>Case-insensitive match (GNU sed)</td></tr>
+<tr><td><code>2</code></td><td>Replace only the second match on each line</td></tr>
+<tr><td><code>w file</code></td><td>Write changed lines to a file</td></tr>
+</tbody>
+</table>
+<p>In the replacement, <code>&amp;</code> stands for the whole match and <code>\1</code> for the first group, so <code>s/(\w+), (\w+)/\2 \1/</code> swaps two comma-separated words.</p>
+<h2>Which lines does a command apply to?</h2>
+<ul>
+<li><code>3d</code> deletes line 3, and <code>$d</code> deletes the last line.</li>
+<li><code>/^#/d</code> deletes every line that starts with a hash, a common way to strip comments from a config file.</li>
+<li><code>2,5p</code> with <code>-n</code> prints lines 2 to 5, and <code>/start/,/end/p</code> prints a block between two patterns.</li>
+<li><code>/error/!d</code> inverts the address, so only lines containing the pattern survive.</li>
+</ul>
+<h2>How do you edit a file in place?</h2>
+<p>GNU sed takes <code>-i</code> with an optional suffix: <code>sed -i 's/a/b/g' file</code> rewrites the file, and <code>sed -i.bak 's/a/b/g' file</code> keeps the original next to it as <code>file.bak</code>. BSD sed, the version shipped with macOS, treats the argument after <code>-i</code> as the backup suffix and will otherwise swallow your script as that suffix, which is why the portable form is <code>sed -i '' 's/a/b/g' file</code>.</p>
+<p>In-place editing is not atomic. sed writes a temporary file and renames it over the original, so the file keeps a new inode, and hard links to the old file still point at the old content. A symlink is replaced by a regular file unless you resolve it first.</p>
+<h2>When is sed the wrong tool?</h2>
+<p>sed works on one line at a time, so anything that needs to look at two lines, add up numbers or keep state becomes a fight. Use awk for field arithmetic and records, grep when you only need to know whether a pattern matches, and perl or python when a job needs real parsing.</p>
+<h2>Frequently asked questions</h2>
+<h3>Does sed change the file without -i?</h3>
+<p>No. Without -i sed only writes to standard output, so the original file is unchanged.</p>
+<h3>What does the g flag change?</h3>
+<p>Without g, sed replaces only the first match on each selected line. With g it replaces every match on that line.</p>
+<h3>Why does sed -i fail on macOS?</h3>
+<p>BSD sed reads the text after -i as a backup suffix. Pass an empty suffix, <code>sed -i '' 's/a/b/' file</code>, or install GNU sed.</p>
+<h3>Can sed edit several files at once?</h3>
+<p>Yes. GNU sed accepts multiple file arguments with -i and applies the same script to each, and -s keeps line numbering and addresses separate per file.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/sed.1.html">sed(1), Linux manual page</a>
+<a href="https://www.gnu.org/software/sed/manual/sed.html">GNU sed manual</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Format and test text in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/awk-field-processing-explained/">awk field processing explained</a>
+</li>
+<li>
+<a href="/guides/shell-quoting-single-double-and-ansi-c-explained/">Shell quoting: single, double and ANSI-C</a>
+</li>
+<li>
+<a href="/guides/regex-cheat-sheet-for-beginners/">Regular expressions cheat sheet</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>
