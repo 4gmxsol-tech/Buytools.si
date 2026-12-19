@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>stat: File Metadata, Permissions and Timestamps | BuyTools.si</title><meta name="description" content="stat prints a file’s size, inode, permissions and timestamps, and its -c format string turns those into one line a script can read.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/stat-file-metadata-and-timestamps/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="stat: File Metadata, Permissions and Timestamps | BuyTools.si">
+<meta property="og:description" content="stat prints a file’s size, inode, permissions and timestamps, and its -c format string turns those into one line a script can read."><meta property="og:url" content="https://buytools.si/guides/stat-file-metadata-and-timestamps/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "stat: File Metadata, Permissions and Timestamps", "description": "stat prints a file\u2019s size, inode, permissions and timestamps, and its -c format string turns those into one line a script can read.", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://buytools.si/guides/stat-file-metadata-and-timestamps/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "stat: File Metadata, Permissions and Timestamps", "item": "https://buytools.si/guides/stat-file-metadata-and-timestamps/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">stat: File Metadata, Permissions and Timestamps</li></ol></nav>
+<main class="wrap">
+<h1>stat: File Metadata, Permissions and Timestamps</h1>
+<p>
+<strong>stat prints the metadata the filesystem keeps about a file: type, size, inode, link count, permissions and the three timestamps. With -c you choose the fields with a format string, which is how a shell script reads one number instead of parsing the default block.</strong>
+</p>
+<h2>What does stat show by default?</h2>
+<p>A labelled block with the file name, size in bytes, block count, inode, device, hard links, permissions in both octal and symbolic form, owner and group, and the access, modify, change and birth times where the filesystem records them.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>How do you get one field?</h2>
+<p>With <code>-c</code> and a format string: <code>stat -c %s file</code> prints the size in bytes and nothing else. The percent codes cover permissions (<code>%a</code> octal, <code>%A</code> human-readable), type (<code>%F</code>), inode (<code>%i</code>), hard links (<code>%h</code>) and size (<code>%s</code>).</p><table><thead><tr><th>Code</th><th>Prints</th></tr></thead><tbody><tr><td><code>%n</code></td><td>File name</td></tr><tr><td><code>%s</code></td><td>Size in bytes</td></tr><tr><td><code>%a</code></td><td>Permissions in octal</td></tr><tr><td><code>%A</code></td><td>Permissions and type, human readable</td></tr><tr><td><code>%F</code></td><td>File type</td></tr><tr><td><code>%i</code></td><td>Inode number</td></tr><tr><td><code>%h</code></td><td>Number of hard links</td></tr></tbody></table>
+<h2>How do the timestamps differ?</h2>
+<p>Access time updates when the file is read, modify time when its contents change, and change time when its metadata changes, which includes a permission or ownership change. <code>%x</code>, <code>%y</code> and <code>%z</code> print them in human-readable form and the capital letters <code>%X</code>, <code>%Y</code>, <code>%Z</code> print seconds since the epoch.</p>
+<h2>What does stat do with a symlink?</h2>
+<p>By default it reports the link itself, which is why the size looks like the length of the target path. Add <code>-L</code> to follow the link and report the target instead, and use <code>-f</code> when you want the filesystem rather than the file.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>How do I get a file size in bytes from the shell?</h3>
+<p>stat -c %s file prints the size in bytes and nothing else.</p>
+<h3>What is the difference between mtime and ctime?</h3>
+<p>mtime changes when the file contents change; ctime changes when its metadata changes, including permissions and ownership.</p>
+<h3>Does stat follow symbolic links?</h3>
+<p>Not by default. It reports the link itself unless you pass -L.</p>
+
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/stat.1.html">stat(1), Linux manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Format and test text in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/file-timestamps-atime-mtime-ctime-explained/">File timestamps: atime, mtime, ctime</a>
+</li>
+<li>
+<a href="/guides/chmod-file-permissions-explained-755-644-777/">chmod: 755, 644 and 777 explained</a>
+</li>
+<li>
+<a href="/guides/hard-links-vs-symbolic-links-ln-explained/">Hard links vs symbolic links</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></footer></body></html>

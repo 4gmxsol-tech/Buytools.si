@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>wc: Count Lines, Words and Bytes | BuyTools.si</title><meta name="description" content="wc prints newline, word and byte counts, and its -l counts newlines rather than lines. How -w, -c, -m and -L differ, and where the count goes wrong.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/wc-count-lines-words-and-bytes/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="wc: Count Lines, Words and Bytes | BuyTools.si">
+<meta property="og:description" content="wc prints newline, word and byte counts, and its -l counts newlines rather than lines. How -w, -c, -m and -L differ, and where the count goes wrong."><meta property="og:url" content="https://buytools.si/guides/wc-count-lines-words-and-bytes/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "wc: Count Lines, Words and Bytes", "description": "wc prints newline, word and byte counts, and its -l counts newlines rather than lines. How -w, -c, -m and -L differ, and where the count goes wrong.", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://buytools.si/guides/wc-count-lines-words-and-bytes/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "wc: Count Lines, Words and Bytes", "item": "https://buytools.si/guides/wc-count-lines-words-and-bytes/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">wc: Count Lines, Words and Bytes</li></ol></nav>
+<main class="wrap">
+<h1>wc: Count Lines, Words and Bytes</h1>
+<p>
+<strong>wc counts newlines, words and bytes in its input and prints them in that order. Each count has its own flag, -l, -w, -c and -m, and the difference between them matters most on files that do not end with a newline or contain non-ASCII text.</strong>
+</p>
+<h2>What does wc count by default?</h2>
+<p>Three numbers per file: newlines, words and bytes, in that fixed order. A word is a nonempty sequence of non-white-space characters, so punctuation attached to a word counts as part of it.</p><p>With several files it also prints a total line, and with no file at all it reads standard input, which is why <code>ls | wc -l</code> works.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>Why does wc -l sometimes undercount?</h2>
+<p>Because -l counts newline characters, not lines. A file whose last line has no trailing newline has one fewer newline than it has lines, so the count comes out one short.</p><p>The same distinction explains the old advice to end text files with a newline: tools built on line counting behave predictably only when the last line is terminated.</p>
+<h2>Which flag gives which count?</h2>
+<table><thead><tr><th>Flag</th><th>Counts</th></tr></thead><tbody><tr><td><code>-l</code></td><td>Newlines</td></tr><tr><td><code>-w</code></td><td>Words</td></tr><tr><td><code>-c</code></td><td>Bytes</td></tr><tr><td><code>-m</code></td><td>Characters</td></tr><tr><td><code>-L</code></td><td>Length of the longest line</td></tr></tbody></table><p>Bytes and characters are the same number in ASCII and different in UTF-8: an accented letter is one character and two bytes, so -c and -m disagree the moment the file stops being plain ASCII.</p>
+<h2>How do you count files rather than lines?</h2>
+<p>By feeding it NUL-separated names: <code>find . -type f -print0 | wc -l --files0-from=-</code>, or simply count with find. Piping <code>find</code> output into <code>wc -l</code> counts lines, which breaks on a filename containing a newline.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>Does wc -l count lines or newlines?</h3>
+<p>Newlines. A final line without a trailing newline is not counted.</p>
+<h3>What is the difference between wc -c and wc -m?</h3>
+<p>-c counts bytes and -m counts characters, so they differ for any non-ASCII text.</p>
+<h3>How do I count words in a file?</h3>
+<p>wc -w file prints the word count, defined as nonempty sequences of non-white-space characters.</p>
+
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/wc.1.html">wc(1), Linux manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Format and test text in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/count-words-online/">Count words online</a>
+</li>
+<li>
+<a href="/guides/how-many-words-is-a-page/">How many words is a page</a>
+</li>
+<li>
+<a href="/guides/count-characters-in-text/">Count characters in text</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></footer></body></html>
