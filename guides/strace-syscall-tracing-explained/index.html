@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>strace: Tracing What a Program Asks the Kernel | BuyTools.si</title><meta name="description" content="strace prints the system calls a process makes: attach with -p, follow children with -f, filter with -e, and count with -c to find where time goes.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/strace-syscall-tracing-explained/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="strace: Tracing What a Program Asks the Kernel | BuyTools.si">
+<meta property="og:description" content="strace prints the system calls a process makes: attach with -p, follow children with -f, filter with -e, and count with -c to find where time goes."><meta property="og:url" content="https://buytools.si/guides/strace-syscall-tracing-explained/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "strace: Tracing What a Program Asks the Kernel", "description": "strace prints the system calls a process makes: attach with -p, follow children with -f, filter with -e, and count with -c to find where time goes.", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://buytools.si/guides/strace-syscall-tracing-explained/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "strace: Tracing What a Program Asks the Kernel", "item": "https://buytools.si/guides/strace-syscall-tracing-explained/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">strace: Tracing What a Program Asks the Kernel</li></ol></nav>
+<main class="wrap">
+<h1>strace: Tracing What a Program Asks the Kernel</h1>
+<p>
+<strong>strace shows the system calls a program makes, which is the layer between the program and the kernel: file opens, reads, writes, network calls and signals. You can start a command under it, attach to a running process with -p, follow forked children with -f, filter the calls with -e, and summarise them with -c.</strong>
+</p>
+<h2>What does strace show that a log does not?</h2>
+<p>A program that fails silently usually failed on a system call: a file it could not open, a socket it could not connect, a permission it did not have. strace prints each call with its arguments and return value, so an ENOENT on a path is visible as the path itself.</p>
+<p>That makes it the tool for "the config file is there but the service says it is missing", where the answer is often a relative path resolved from a working directory you did not expect.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>How do you attach to a running process?</h2>
+<p>-p takes a process ID: <code>strace -p 1234</code> attaches and prints the calls that process makes from that moment on. It needs the same privileges as the process, so a service running as another user needs root or a matching user.</p>
+<p>Attaching shows the future, not the past. If the failure already happened, restart the program under strace or reproduce it while attached.</p>
+<h2>How do you narrow the output?</h2>
+<p>-e takes an expression that selects which calls to trace. Tracing only file-related calls, or only network calls, cuts the output from thousands of lines to the ones that matter.</p>
+<p>The output is still verbose, so the usual pattern is to write it to a file with -o and read it afterwards rather than scrolling a terminal that is still filling.</p>
+<h2>How do you find where the time goes?</h2>
+<p>-c collects a count and timing summary instead of a trace, and the manual page describes it as useful for determining which system calls are expensive. The result is a table of calls, errors, time and average time.</p>
+<p>Read it as a ranking, not a profile: a program that spends its life in read is waiting on a file or a socket, while one that spends it in futex is contending on locks.</p>
+<h2>What does -f change?</h2>
+<p>-f follows forks and clones, so calls made by child processes are traced too. Without it, a shell script or a program that spawns helpers shows only the parent, which is often where nothing interesting happens.</p>
+<p>Combine -f with -o for anything that forks: interleaved output from several processes on one terminal is unreadable, while a file keeps the order and the process IDs.</p>
+<h2>Frequently asked questions</h2>
+<h3>Does strace slow the program down?</h3>
+<p>Yes. Every traced call stops the process twice, so a tight loop of syscalls can slow by an order of magnitude. Use -c for timing questions and a filtered trace for correctness questions.</p>
+<h3>Can strace see file contents?</h3>
+<p>It shows the buffers passed to read and write, truncated by default. Use -s to raise the string limit.</p>
+<h3>Why does strace show "= -1 EACCES"?</h3>
+<p>The call was refused for permissions: the process lacked the right to the file, directory or socket.</p>
+<h3>What is the difference between strace and ltrace?</h3>
+<p>strace traces kernel system calls; ltrace traces calls into shared libraries.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/strace.1.html">strace(1) manual page</a>
+</p>
+<p>
+<a class="cta" href="/guides/">Browse every BuyTools.si guide</a>
+</p>
+<h2>Related guides</h2>
+<ul>
+<li><a href="/guides/posix-signals-sigterm-sigkill-sigint/">POSIX signals</a></li>
+<li><a href="/guides/shell-exit-codes-explained/">Shell exit codes</a></li>
+<li><a href="/guides/journalctl-read-and-filter-systemd-logs/">journalctl</a></li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>

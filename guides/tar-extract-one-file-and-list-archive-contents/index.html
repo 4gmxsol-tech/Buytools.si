@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>tar: Extract One File and List an Archive | BuyTools.si</title><meta name="description" content="List a tar archive with -t, extract one member, send a file to stdout with -O, and strip leading directories with --strip-components. What each flag does.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/tar-extract-one-file-and-list-archive-contents/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="tar: Extract One File and List an Archive | BuyTools.si">
+<meta property="og:description" content="List a tar archive with -t, extract one member, send a file to stdout with -O, and strip leading directories with --strip-components. What each flag does."><meta property="og:url" content="https://buytools.si/guides/tar-extract-one-file-and-list-archive-contents/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "tar: Extract One File and List an Archive", "description": "List a tar archive with -t, extract one member, send a file to stdout with -O, and strip leading directories with --strip-components. What each flag does.", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://buytools.si/guides/tar-extract-one-file-and-list-archive-contents/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "tar: Extract One File and List an Archive", "item": "https://buytools.si/guides/tar-extract-one-file-and-list-archive-contents/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">tar: Extract One File and List an Archive</li></ol></nav>
+<main class="wrap">
+<h1>tar: Extract One File and List an Archive</h1>
+<p>
+<strong>tar is an archiving utility: it writes many files into one stream and reads them back out. To see what an archive holds, list it with -t; to unpack one member rather than all of them, name it after the archive in an -x command. The flags that matter for single-file work are -t, -x, -O, -C, --strip-components and --occurrence.</strong>
+</p>
+<h2>How do you list what is in a tar archive?</h2>
+<p>Use -t, or its long form --list, with the archive named after -f. The output is the member names in archive order, and nothing is written to disk.</p>
+<p><code>tar -tf archive.tar</code> prints the list. On a compressed archive, <code>tar -tzf archive.tar.gz</code> decompresses as it reads, and GNU tar also detects the compression itself, so <code>tar -tf archive.tar.gz</code> usually works without the z.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>How do you extract a single file?</h2>
+<p>Give -x, the archive, and the member name exactly as it appears in the listing.</p>
+<p><code>tar -xf archive.tar path/to/file.txt</code> writes that one member and leaves the rest alone. The name has to match the stored path, so a listing that shows <code>project/config/app.yml</code> will not match <code>app.yml</code> unless you ask tar to match loosely or strip the leading components.</p>
+<h2>How do you read a file out of an archive without writing it?</h2>
+<p>-O, or --to-stdout, extracts to standard output instead of to disk. That is how you pipe a single file out of an archive into another command.</p>
+<p><code>tar -xOf archive.tar config/app.yml | less</code> prints the file and creates nothing. The same flag with no member name dumps the whole archive to the terminal, which is rarely what you want on a binary archive.</p>
+<h2>How do you drop the leading directory?</h2>
+<p>--strip-components=NUMBER removes that many leading path components from every name on extraction. <code>tar -xf archive.tar --strip-components=1</code> turns <code>project-1.2/src/main.c</code> into <code>src/main.c</code>.</p>
+<p>It is the standard way to unpack a release tarball that wraps everything in a versioned directory, and it applies to the whole extraction, not to one member.</p>
+<h2>What if the archive holds the same name twice?</h2>
+<p>--occurrence[=N] processes only the Nth occurrence of each named file, and its default is 1. The option is valid with --delete, --diff, --extract or --list, and only when a file list is given on the command line or through -T.</p>
+<p>That is the difference between extracting the first copy of a file and extracting whichever copy tar reaches last. Without it, tar writes each match as it finds it, so the final content depends on archive order.</p>
+<h2>How do you extract into another directory?</h2>
+<p>-C changes directory before the operation, so <code>tar -xf archive.tar -C /tmp/restore</code> unpacks into <code>/tmp/restore</code>. The directory has to exist; tar does not create it for you.</p>
+<p>Combining -C with --strip-components is the usual safe pattern: unpack into an empty directory, drop the wrapping folder, and inspect before moving anything into place.</p>
+<h2>Frequently asked questions</h2>
+<h3>Does tar delete the archive after extracting?</h3>
+<p>No. Extraction reads the archive and leaves it in place.</p>
+<h3>Why does tar -x fail with "not found in archive"?</h3>
+<p>The member name does not match the stored path exactly. List the archive first and copy the name from the output.</p>
+<h3>Can tar extract from a zip file?</h3>
+<p>Not reliably. GNU tar reads tar formats; use unzip for zip archives.</p>
+<h3>What does the f in -xf mean?</h3>
+<p>It says the next argument is the archive file name, rather than reading from a tape device.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/tar.1.html">GNU tar manual page (tar(1))</a>
+</p>
+<p>
+<a class="cta" href="/guides/">Browse every BuyTools.si guide</a>
+</p>
+<h2>Related guides</h2>
+<ul>
+<li><a href="/guides/tar-vs-zip-archive-format-differences/">tar vs zip archive formats</a></li>
+<li><a href="/guides/7z-format-and-archive-options-explained/">The 7z format and its options</a></li>
+<li><a href="/guides/gzip-vs-brotli-which-compression-for-your-website/">gzip vs brotli</a></li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>

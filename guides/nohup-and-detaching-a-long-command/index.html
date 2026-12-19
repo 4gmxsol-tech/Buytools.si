@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>nohup: Keeping a Command Alive After You Log Out | BuyTools.si</title><meta name="description" content="nohup makes a command ignore hangup signals and sends its output to nohup.out. What it does, where the output goes and what it does not do.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/nohup-and-detaching-a-long-command/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="nohup: Keeping a Command Alive After You Log Out | BuyTools.si">
+<meta property="og:description" content="nohup makes a command ignore hangup signals and sends its output to nohup.out. What it does, where the output goes and what it does not do."><meta property="og:url" content="https://buytools.si/guides/nohup-and-detaching-a-long-command/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "nohup: Keeping a Command Alive After You Log Out", "description": "nohup makes a command ignore hangup signals and sends its output to nohup.out. What it does, where the output goes and what it does not do.", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://buytools.si/guides/nohup-and-detaching-a-long-command/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "nohup: Keeping a Command Alive After You Log Out", "item": "https://buytools.si/guides/nohup-and-detaching-a-long-command/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">nohup: Keeping a Command Alive After You Log Out</li></ol></nav>
+<main class="wrap">
+<h1>nohup: Keeping a Command Alive After You Log Out</h1>
+<p>
+<strong>nohup runs a command immune to hangup signals, so it survives the terminal closing. It also redirects output: if standard output is a terminal it appends to nohup.out, in the current directory if it can, otherwise in your home directory. What it does not do is detach the process from the session or bring it back after a reboot.</strong>
+</p>
+<h2>What exactly does nohup change?</h2>
+<p>It starts the command with the hangup signal ignored, so a closing terminal does not kill it. The manual page is explicit about the output handling: if standard input is a terminal it is redirected from an unreadable file, and if standard error is a terminal it is redirected to standard output.</p>
+<p>Nothing else changes. The process keeps the same session and the same parent until that parent exits, which is why nohup is usually paired with a background job.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>Where does the output go?</h2>
+<p>To nohup.out, appended, if standard output was a terminal. The file goes in the current directory if it can be created there, and in $HOME/nohup.out otherwise. To choose the file yourself, redirect explicitly: <code>nohup command &gt; file</code>.</p>
+<p>That default is why a home directory fills with nohup.out files: every long-running job started that way writes to the same name, and the appends accumulate.</p>
+<h2>How do you run it in the background?</h2>
+<p>Add an ampersand: <code>nohup ./job.sh &gt; job.log 2&gt;&amp;1 &amp;</code> starts the job, sends its output to job.log and returns the prompt immediately. The shell prints the job number and the process ID.</p>
+<p>Redirecting both streams matters. With only &gt;, standard error still points at the terminal, and the first error message after logout can terminate a job that was supposed to be immune.</p>
+<h2>What does nohup not do?</h2>
+<table>
+<thead>
+<tr><th>Expectation</th><th>Reality</th></tr>
+</thead>
+<tbody>
+<tr><td>Survives a reboot</td><td>No. Nothing in nohup touches the boot process; use a service manager</td></tr>
+<tr><td>Fully detaches from the terminal</td><td>No. The session is unchanged; the process just ignores SIGHUP</td></tr>
+<tr><td>Restarts after a crash</td><td>No. That is supervision, not signal handling</td></tr>
+<tr><td>Guarantees the output is flushed</td><td>No. Buffered output is still buffered</td></tr>
+</tbody>
+</table>
+<p>For anything that has to run for days, a systemd service is the right tool: it restarts on failure, logs to the journal, and starts at boot. nohup is for the one-off job that has to outlive an SSH session.</p>
+<h2>Why does the exit status look odd?</h2>
+<p>nohup returns 125 if nohup itself fails, 126 if the command is found but cannot be invoked, and 127 if the command cannot be found. Otherwise it returns the command's own status.</p>
+<p>So a 127 from a nohup line is a missing command, not a failed job. Checking the log is still the only way to know whether the command itself succeeded.</p>
+<h2>Frequently asked questions</h2>
+<h3>Does nohup survive closing the SSH session?</h3>
+<p>Yes, that is what it is for: the command ignores the hangup signal the terminal sends when it closes.</p>
+<h3>Is nohup the same as & ?</h3>
+<p>No. & puts the job in the background but leaves it exposed to SIGHUP; nohup ignores SIGHUP but does not background anything.</p>
+<h3>Why is my nohup.out empty?</h3>
+<p>The program may buffer its output, or it may be writing to standard error, which nohup sends to standard output only when stderr was a terminal.</p>
+<h3>Can I reattach to a nohup job?</h3>
+<p>No. It is not a terminal multiplexer. Use tmux or screen if you need to come back to the session.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/nohup.1.html">nohup(1) manual page</a> <a href="https://buytools.si/guides/sigterm-vs-sigkill-vs-sighup-explained/">sigterm vs sigkill vs sighup explained</a>
+</p>
+<p>
+<a class="cta" href="/guides/">Browse every BuyTools.si guide</a>
+</p>
+<h2>Related guides</h2>
+<ul>
+<li><a href="/guides/sigterm-vs-sigkill-vs-sighup-explained/">SIGTERM vs SIGKILL vs SIGHUP</a></li>
+<li><a href="/guides/tmux-sessions-windows-panes-explained/">tmux sessions, windows and panes</a></li>
+<li><a href="/guides/systemctl-units-enable-and-status/">systemctl units</a></li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>

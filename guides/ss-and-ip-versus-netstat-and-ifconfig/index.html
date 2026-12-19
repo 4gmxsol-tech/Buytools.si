@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>ss and ip: What Replaced netstat and ifconfig | BuyTools.si</title><meta name="description" content="ss lists sockets and ip configures addresses, links and routes. The flags that map to netstat and ifconfig, plus the summary mode that skips /proc parsing.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/ss-and-ip-versus-netstat-and-ifconfig/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="ss and ip: What Replaced netstat and ifconfig | BuyTools.si">
+<meta property="og:description" content="ss lists sockets and ip configures addresses, links and routes. The flags that map to netstat and ifconfig, plus the summary mode that skips /proc parsing."><meta property="og:url" content="https://buytools.si/guides/ss-and-ip-versus-netstat-and-ifconfig/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "ss and ip: What Replaced netstat and ifconfig", "description": "ss lists sockets and ip configures addresses, links and routes. The flags that map to netstat and ifconfig, plus the summary mode that skips /proc parsing.", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://buytools.si/guides/ss-and-ip-versus-netstat-and-ifconfig/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "ss and ip: What Replaced netstat and ifconfig", "item": "https://buytools.si/guides/ss-and-ip-versus-netstat-and-ifconfig/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">ss and ip: What Replaced netstat and ifconfig</li></ol></nav>
+<main class="wrap">
+<h1>ss and ip: What Replaced netstat and ifconfig</h1>
+<p>
+<strong>ss and ip are the current tools for the jobs netstat and ifconfig used to do. ss lists sockets, and with no option it shows open non-listening ones; ip takes an object such as address, link or route and a command. Both ship with iproute2, which is why they are on any current distribution.</strong>
+</p>
+<h2>How do you list listening sockets with ss?</h2>
+<p>Combine -l for listening with -t for TCP or -u for UDP, and add -n to keep ports numeric and -p to show the owning process.</p>
+<p><code>ss -tlnp</code> is the direct replacement for <code>netstat -tlnp</code>. Without -l, ss shows the open non-listening sockets instead, which is a different question and a common source of confusion when someone expects to see a server.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>What does each flag do?</h2>
+<table>
+<thead>
+<tr><th>Flag</th><th>Effect</th></tr>
+</thead>
+<tbody>
+<tr><td>-t</td><td>TCP sockets</td></tr>
+<tr><td>-u</td><td>UDP sockets</td></tr>
+<tr><td>-l</td><td>Listening sockets only</td></tr>
+<tr><td>-n</td><td>Numeric addresses and ports, no name resolution</td></tr>
+<tr><td>-p</td><td>Show the process that owns each socket</td></tr>
+<tr><td>-H</td><td>Suppress the header line</td></tr>
+<tr><td>-s</td><td>Summary statistics</td></tr>
+</tbody>
+</table>
+<p>-s is worth knowing: the manual page says it does not parse the socket lists at all but takes its summary from other sources, which makes it the fast way to count sockets on a busy host where parsing /proc/net/tcp is painful.</p>
+<h2>What replaced ifconfig?</h2>
+<p>ip address and ip link. The general form is <code>ip [ OPTIONS ] OBJECT { COMMAND | help }</code>, so addresses are an object, links are another, and routes a third.</p>
+<p><code>ip addr show</code> prints the addresses, <code>ip link show</code> prints the interfaces and their state, and <code>ip route show</code> prints the routing table. The old ifconfig output merged addresses and interface state into one block, which is why the split takes a moment to get used to.</p>
+<h2>How do you look inside a network namespace?</h2>
+<p>ip handles namespaces too: <code>ip netns exec NETNS ip [ OPTIONS ] OBJECT { COMMAND }</code> runs an ip command inside the named namespace.</p>
+<p>That is the pattern for inspecting a container or a test network: run the same ss and ip commands with the namespace prefix and you see that namespace's sockets and interfaces, not the host's.</p>
+<h2>Why do the old tools still exist?</h2>
+<p>netstat comes from net-tools, which many distributions no longer install by default. ifconfig has the same origin. Scripts written years ago still call them, which is why a fresh server sometimes answers "command not found" for a command that used to be standard.</p>
+<p>The replacement is not a drop-in: the flags are different and the output format changed, so a script that parses ifconfig output needs rewriting rather than aliasing.</p>
+<h2>Frequently asked questions</h2>
+<h3>Is ss faster than netstat?</h3>
+<p>Yes on hosts with many sockets, because it reads the kernel's socket tables directly instead of walking /proc/net line by line.</p>
+<h3>What does ss -s print?</h3>
+<p>A summary of socket counts by state and protocol, taken from summary sources rather than by parsing every socket.</p>
+<h3>Does ip need root?</h3>
+<p>Showing addresses and routes does not. Changing them does.</p>
+<h3>What is the ifconfig replacement for one interface?</h3>
+<p>ip addr show dev eth0, or ip link show dev eth0 for the link state.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man8/ss.8.html">ss(8) manual page</a> <a href="https://man7.org/linux/man-pages/man8/ip.8.html">ip(8) manual page</a>
+</p>
+<p>
+<a class="cta" href="/guides/">Browse every BuyTools.si guide</a>
+</p>
+<h2>Related guides</h2>
+<ul>
+<li><a href="/guides/common-network-ports-explained-22-25-53-80-443-and-587/">Common network ports</a></li>
+<li><a href="/guides/cidr-notation-explained-slash-24-subnet-masks-and-address-counts/">CIDR notation</a></li>
+<li><a href="/guides/ipv4-vs-ipv6-addresses-explained-formats-sizes-and-private-ranges/">IPv4 vs IPv6 addresses</a></li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>
