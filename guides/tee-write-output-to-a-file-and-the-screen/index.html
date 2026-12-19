@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>tee: Write Output to a File and the Screen | BuyTools.si</title><meta name="description" content="tee copies its input to standard output and to one or more files at the same time, so a pipeline can be logged without losing its result.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/tee-write-output-to-a-file-and-the-screen/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="tee: Write Output to a File and the Screen | BuyTools.si">
+<meta property="og:description" content="tee copies its input to standard output and to one or more files at the same time, so a pipeline can be logged without losing its result."><meta property="og:url" content="https://buytools.si/guides/tee-write-output-to-a-file-and-the-screen/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "tee: Write Output to a File and the Screen", "description": "tee copies its input to standard output and to one or more files at the same time, so a pipeline can be logged without losing its result.", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://buytools.si/guides/tee-write-output-to-a-file-and-the-screen/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "tee: Write Output to a File and the Screen", "item": "https://buytools.si/guides/tee-write-output-to-a-file-and-the-screen/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">tee: Write Output to a File and the Screen</li></ol></nav>
+<main class="wrap">
+<h1>tee: Write Output to a File and the Screen</h1>
+<p>
+<strong>tee reads standard input and writes it to standard output and to every file you name, all at once. It exists so a pipeline can be saved without breaking the chain, and -a appends instead of overwriting.</strong>
+</p>
+<h2>What problem does tee solve?</h2>
+<p>A redirection sends output one way only. <code>command > file</code> saves it and hides it, while <code>command | less</code> shows it and loses it. tee does both, so <code>command | tee file | less</code> saves a copy and still lets you read it.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>How do you append instead of overwrite?</h2>
+<p>With <code>-a</code>: <code>command | tee -a log.txt</code> adds to the end of the file. Without it, every run replaces the file, which is the usual cause of a log that only ever has the latest run in it.</p>
+<h2>What else is it used for?</h2>
+<p>Writing to a privileged path from a normal shell, capturing a stage of a pipeline, and duplicating output to two destinations such as a file and a terminal.</p><table><thead><tr><th>Option</th><th>Effect</th></tr></thead><tbody><tr><td><code>-a</code></td><td>Append to the files instead of truncating</td></tr><tr><td><code>-i</code></td><td>Ignore interrupt signals</td></tr><tr><td><code>-p</code></td><td>Diagnose write errors on pipes (GNU)</td></tr></tbody></table>
+<h2>What is the catch with sudo?</h2>
+<p>The redirection happens in your shell, not in the command you are running. <code>sudo command > /root/file</code> still fails if your shell cannot write there, so the working form is <code>command | sudo tee /root/file</code>, which lets tee do the writing with the raised privilege.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>Does tee overwrite files?</h3>
+<p>Yes, unless you pass -a to append.</p>
+<h3>Can tee write to more than one file?</h3>
+<p>Yes. List several paths and the input is copied to all of them.</p>
+<h3>Why does sudo with a redirect still fail?</h3>
+<p>The shell performs the redirect before sudo runs. Pipe into sudo tee instead.</p>
+
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/tee.1.html">tee(1), Linux manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Format and test text in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/shell-redirection-file-descriptors-2>&1-explained/">Shell redirection and file descriptors</a>
+</li>
+<li>
+<a href="/guides/shell-exit-codes-explained/">Shell exit codes explained</a>
+</li>
+<li>
+<a href="/guides/xargs-explained-build-command-lines-from-stdin/">xargs explained</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></footer></body></html>

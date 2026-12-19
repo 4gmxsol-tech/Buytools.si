@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>diff: Compare Two Files and Read the Output | BuyTools.si</title><meta name="description" content="diff shows how two files differ line by line, and its exit code tells a script whether they do. How -u, -r, -q and -i change what you see.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/diff-compare-two-files-and-read-the-output/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="diff: Compare Two Files and Read the Output | BuyTools.si">
+<meta property="og:description" content="diff shows how two files differ line by line, and its exit code tells a script whether they do. How -u, -r, -q and -i change what you see."><meta property="og:url" content="https://buytools.si/guides/diff-compare-two-files-and-read-the-output/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "diff: Compare Two Files and Read the Output", "description": "diff shows how two files differ line by line, and its exit code tells a script whether they do. How -u, -r, -q and -i change what you see.", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://buytools.si/guides/diff-compare-two-files-and-read-the-output/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "diff: Compare Two Files and Read the Output", "item": "https://buytools.si/guides/diff-compare-two-files-and-read-the-output/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">diff: Compare Two Files and Read the Output</li></ol></nav>
+<main class="wrap">
+<h1>diff: Compare Two Files and Read the Output</h1>
+<p>
+<strong>diff compares two files line by line and prints the changes needed to turn the first into the second. The unified format with -u is what patches and code review use, and the exit code is 0 when the files match, 1 when they differ and 2 when something went wrong.</strong>
+</p>
+<h2>How do you read diff output?</h2>
+<p>The default format prints commands in the old ed style: <code>3c3</code> means line 3 changed, <code>5a6</code> means add after line 5, and <code>7d6</code> means delete. The lines that follow carry a <code>&lt;</code> for the first file and <code>&gt;</code> for the second.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>Why use -u?</h2>
+<p>Unified output shows both files together with three lines of context and a single header per hunk, which is far easier to read and is the format patch expects by default. <code>diff -u old new</code> is the version to put in a bug report.</p>
+<h2>What do the common flags do?</h2>
+<p><code>-q</code> reports only whether the files differ, <code>-r</code> walks two directories, and <code>-i</code> or <code>-w</code> ignore case or whitespace when deciding what counts as a change.</p><table><thead><tr><th>Flag</th><th>Effect</th></tr></thead><tbody><tr><td><code>-u</code></td><td>Unified format with context</td></tr><tr><td><code>-q</code></td><td>Brief: say only whether they differ</td></tr><tr><td><code>-r</code></td><td>Recurse into directories</td></tr><tr><td><code>-i</code></td><td>Ignore case</td></tr><tr><td><code>-w</code></td><td>Ignore all whitespace</td></tr><tr><td><code>-y</code></td><td>Side-by-side columns</td></tr></tbody></table>
+<h2>How do scripts use it?</h2>
+<p>They check the exit status rather than parse the output: 0 means identical, 1 means different, 2 means an error such as a missing file. That is why <code>diff -q</code> appears in shell scripts and the full output does not.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>What does diff return when files are identical?</h3>
+<p>Exit code 0. It returns 1 when they differ and 2 when there was a problem reading one of them.</p>
+<h3>How do I ignore whitespace changes?</h3>
+<p>Use -w to ignore all whitespace, or -b to ignore changes in the amount of whitespace.</p>
+<h3>Can diff compare directories?</h3>
+<p>Yes, with -r it compares matching files recursively and reports files that exist on only one side.</p>
+
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/diff.1.html">diff(1), Linux manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Format and test text in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/git-merge-vs-rebase-when-to-use-each/">Git merge vs rebase</a>
+</li>
+<li>
+<a href="/guides/file-timestamps-atime-mtime-ctime-explained/">File timestamps explained</a>
+</li>
+<li>
+<a href="/guides/shell-exit-codes-explained/">Shell exit codes explained</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></footer></body></html>
