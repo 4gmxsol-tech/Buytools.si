@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>join: Combine Two Files on a Common Field | BuyTools.si</title><meta name="description" content="join pairs lines from two files that share a key. Why both files must be sorted first, and how -1, -2, -a, -o and -t control the match and the output.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/join-combine-two-files-on-a-common-field/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="join: Combine Two Files on a Common Field | BuyTools.si">
+<meta property="og:description" content="join pairs lines from two files that share a key. Why both files must be sorted first, and how -1, -2, -a, -o and -t control the match and the output."><meta property="og:url" content="https://buytools.si/guides/join-combine-two-files-on-a-common-field/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "join: Combine Two Files on a Common Field", "description": "join pairs lines from two files that share a key. Why both files must be sorted first, and how -1, -2, -a, -o and -t control the match and the output.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://buytools.si/guides/join-combine-two-files-on-a-common-field/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "join: Combine Two Files on a Common Field", "item": "https://buytools.si/guides/join-combine-two-files-on-a-common-field/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">join: Combine Two Files on a Common Field</li></ol></nav>
+<main class="wrap">
+<h1>join: Combine Two Files on a Common Field</h1>
+<p>
+<strong>join reads two files and prints one line for each pair whose join field matches, with the rest of both lines side by side. It matches by value, not by position, so the two files can be in any order of content as long as each is sorted on its key.</strong>
+</p>
+<h2>How does join decide which lines to pair?</h2>
+<p>It takes the first field of each line by default, splits on runs of blanks, and prints a line for every pair that matches. A key that appears in one file but not the other is dropped unless you ask for it with <code>-a</code>.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>Why must both files be sorted?</h2>
+<p>join reads both files once, in order, and assumes the keys arrive in ascending order. If they do not, matches are missed silently. <code>sort -k1,1 file</code> on both inputs first, or <code>--check-order</code> to have join complain instead of producing a wrong answer.</p>
+<h2>How do you pick the join field?</h2>
+<p><code>-1 2</code> joins on field 2 of the first file, <code>-2 3</code> on field 3 of the second, and <code>-j 2</code> sets both at once. For comma-separated input, <code>-t ,</code> changes the separator.</p>
+<h2>How do you keep unmatched lines?</h2>
+<p><code>-a 1</code> adds the lines of file 1 with no partner, <code>-a 2</code> the same for file 2, and <code>-v 1</code> prints only those unmatched lines. <code>-e</code> fills the gaps with a string of your choice, so a missing value shows as <code>N/A</code> instead of nothing.</p>
+<h2>How do you control which columns come out?</h2>
+<p><code>-o</code> takes a list such as <code>0,1.2,2.3</code>, where 0 is the join field itself. Without it join prints the key once and then every remaining field of both lines, which is rarely the shape you want.</p><table><thead><tr><th>Option</th><th>Effect</th></tr></thead><tbody><tr><td><code>-1 N</code>, <code>-2 N</code></td><td>Join field in each file</td></tr><tr><td><code>-t CHAR</code></td><td>Field separator</td></tr><tr><td><code>-a N</code></td><td>Also print unpairable lines from file N</td></tr><tr><td><code>-v N</code></td><td>Only unpairable lines from file N</td></tr><tr><td><code>-o LIST</code></td><td>Output columns in your order</td></tr><tr><td><code>--header</code></td><td>Treat first lines as headers</td></tr></tbody></table>
+
+<h2>Frequently asked questions</h2>
+<h3>Why did join print nothing?</h3>
+<p>Almost always because one or both files are not sorted on the join field, or because the separator differs, such as commas being read as part of the key.</p>
+<h3>Can join read standard input?</h3>
+<p>Yes, but only for one of the two files. A file argument of - means standard input, and join refuses - for both.</p>
+<h3>Does join need the same number of fields?</h3>
+<p>No. The lines can have different shapes; only the join field has to be present in both.</p>
+
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/join.1.html">join(1), Linux manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Format and test text in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/paste-merge-lines-of-files-side-by-side/">paste: merge lines side by side</a>
+</li>
+<li>
+<a href="/guides/sort-text-lines-alphabetically/">Sort text lines alphabetically</a>
+</li>
+<li>
+<a href="/guides/awk-field-processing-explained/">awk field processing</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></footer></body></html>

@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>mktemp: Create Temporary Files Safely | BuyTools.si</title><meta name="description" content="mktemp makes a temporary file or directory with a name nobody can guess. Why fixed names in /tmp are a security problem, and what the template needs.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/mktemp-create-temporary-files-safely/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="mktemp: Create Temporary Files Safely | BuyTools.si">
+<meta property="og:description" content="mktemp makes a temporary file or directory with a name nobody can guess. Why fixed names in /tmp are a security problem, and what the template needs."><meta property="og:url" content="https://buytools.si/guides/mktemp-create-temporary-files-safely/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "mktemp: Create Temporary Files Safely", "description": "mktemp makes a temporary file or directory with a name nobody can guess. Why fixed names in /tmp are a security problem, and what the template needs.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://buytools.si/guides/mktemp-create-temporary-files-safely/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "mktemp: Create Temporary Files Safely", "item": "https://buytools.si/guides/mktemp-create-temporary-files-safely/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">mktemp: Create Temporary Files Safely</li></ol></nav>
+<main class="wrap">
+<h1>mktemp: Create Temporary Files Safely</h1>
+<p>
+<strong>mktemp creates a temporary file or directory with a random name and returns the path, so two processes never pick the same one. The name is generated and the file created in one step, which is what closes the gap that a fixed name in /tmp leaves open.</strong>
+</p>
+<h2>Why not just write to /tmp/myapp.tmp?</h2>
+<p>Because the name is predictable. Another user can create that path first, as a symlink to a file you own, and your program then writes through it with your permissions. mktemp avoids the race by creating the file itself and printing a name that was free a moment ago.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>What does the template need?</h2>
+<p>At least three consecutive <code>X</code> characters in the last component, which are replaced with random characters. With no template at all mktemp uses <code>tmp.XXXXXXXXXX</code> and places it in the temporary directory.</p>
+<h2>How do you create a directory or add a suffix?</h2>
+<p><code>-d</code> creates a directory rather than a file. <code>--suffix=.log</code> appends a fixed ending, and it is implied when the template does not end in X. <code>-p DIR</code> puts the result in a directory of your choice, which is how a script keeps its scratch files together.</p>
+<h2>Why is -u unsafe?</h2>
+<p><code>-u</code> prints a name without creating anything, so the file does not exist and another process can take the path before you do. It is documented as unsafe and exists mainly for tests.</p>
+<h2>What permissions does the file get?</h2>
+<p>Files are created readable and writable by the owner only, and directories owner-only as well, minus whatever the umask removes. That is deliberate: a temporary file that holds a secret should not be world-readable even for the moment it exists.</p><table><thead><tr><th>Option</th><th>Effect</th></tr></thead><tbody><tr><td><code>-d</code></td><td>Create a directory</td></tr><tr><td><code>-p DIR</code></td><td>Create inside DIR</td></tr><tr><td><code>--suffix=SUF</code></td><td>Append a fixed ending</td></tr><tr><td><code>-u</code></td><td>Print a name only, unsafe</td></tr></tbody></table>
+
+<h2>Frequently asked questions</h2>
+<h3>Where does mktemp put the file?</h3>
+<p>In the directory given by -p, otherwise in $TMPDIR if it is set, otherwise in /tmp.</p>
+<h3>How many X characters do I need?</h3>
+<p>At least three consecutive ones in the last component of the template, or mktemp refuses the template.</p>
+<h3>Does mktemp delete the file afterwards?</h3>
+<p>No. The file stays until you remove it, so a script should trap the exit and clean up its own temporary files.</p>
+
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/mktemp.1.html">mktemp(1), Linux manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Format and test text in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/shell-exit-codes-explained/">Shell exit codes explained</a>
+</li>
+<li>
+<a href="/guides/timeout-run-a-command-with-a-time-limit/">timeout: run a command with a time limit</a>
+</li>
+<li>
+<a href="/guides/nohup-and-detaching-a-long-command/">nohup and detaching a long command</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></footer></body></html>

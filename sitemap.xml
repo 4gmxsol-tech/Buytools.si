@@ -402,4 +402,11 @@
   <url><loc>https://buytools.si/guides/dig-dns-query-tool-explained/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://buytools.si/guides/zip-and-unzip-archives/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://buytools.si/guides/pgrep-and-kill-processes/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/printf-format-and-print-data-in-shell-scripts/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/seq-print-a-sequence-of-numbers/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/basename-strip-the-directory-from-a-path/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/paste-merge-lines-of-files-side-by-side/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/join-combine-two-files-on-a-common-field/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/timeout-run-a-command-with-a-time-limit/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://buytools.si/guides/mktemp-create-temporary-files-safely/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>

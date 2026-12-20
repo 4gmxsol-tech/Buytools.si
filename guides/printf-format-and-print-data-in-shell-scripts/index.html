@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>printf: Format and Print Data in Shell Scripts | BuyTools.si</title><meta name="description" content="printf turns a format string and a list of arguments into exact output: padding, number bases, escapes and shell-safe quoting, with no automatic newline.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/printf-format-and-print-data-in-shell-scripts/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="printf: Format and Print Data in Shell Scripts | BuyTools.si">
+<meta property="og:description" content="printf turns a format string and a list of arguments into exact output: padding, number bases, escapes and shell-safe quoting, with no automatic newline."><meta property="og:url" content="https://buytools.si/guides/printf-format-and-print-data-in-shell-scripts/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "printf: Format and Print Data in Shell Scripts", "description": "printf turns a format string and a list of arguments into exact output: padding, number bases, escapes and shell-safe quoting, with no automatic newline.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://buytools.si/guides/printf-format-and-print-data-in-shell-scripts/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "printf: Format and Print Data in Shell Scripts", "item": "https://buytools.si/guides/printf-format-and-print-data-in-shell-scripts/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">printf: Format and Print Data in Shell Scripts</li></ol></nav>
+<main class="wrap">
+<h1>printf: Format and Print Data in Shell Scripts</h1>
+<p>
+<strong>printf prints its arguments according to a format string you write, so you control padding, number bases and line endings exactly. Unlike echo, it adds no newline of its own and it never reinterprets arguments as options, which is why scripts use it for anything that has to be precise.</strong>
+</p>
+<h2>What does printf do that echo cannot?</h2>
+<p>It applies a format to the values you give it. <code>printf "%05.2f\n" 3.14159</code> prints <code>03.14</code>: five characters wide, two decimals, zero-padded. echo can only print the text it is given.</p><p>printf also stops treating arguments as options, so a value that begins with a dash is printed rather than parsed, and it never adds a trailing newline unless the format contains <code>\n</code>.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>How does printf reuse its format string?</h2>
+<p>The format is applied again and again until every argument is used up. <code>printf "%s\n" a b c</code> prints three lines, because one <code>%s</code> consumes one argument per pass. If there are more conversions than arguments, the missing ones print as zero or empty text rather than failing.</p>
+<h2>Which escapes and conversions can you use?</h2>
+<p>Escapes cover <code>\n</code>, <code>\t</code>, <code>\\</code>, octal <code>\NNN</code>, hex <code>\xHH</code> and Unicode <code>\uHHHH</code>. Conversions follow C: <code>%s</code> string, <code>%d</code> integer, <code>%x</code> hex, <code>%f</code> float, <code>%c</code> character.</p><table><thead><tr><th>Spec</th><th>What it prints</th></tr></thead><tbody><tr><td><code>%s</code></td><td>A string, unpadded unless you add a width</td></tr><tr><td><code>%d</code>, <code>%i</code></td><td>A signed integer</td></tr><tr><td><code>%x</code>, <code>%o</code></td><td>Hex and octal</td></tr><tr><td><code>%f</code></td><td>A float with six decimals by default</td></tr><tr><td><code>%b</code></td><td>An argument with backslash escapes interpreted</td></tr><tr><td><code>%q</code></td><td>The argument quoted so a shell reads it back unchanged</td></tr></tbody></table>
+<h2>How do you quote a value so the shell can read it back?</h2>
+<p><code>%q</code> escapes whatever it is given into a form that survives another round of shell parsing: <code>printf "%q\n" "a b"</code> prints <code>a\ b</code>. That is how a script stores a value it later re-reads, and it is the reason printf shows up in generated shell code.</p>
+<h2>What goes wrong most often?</h2>
+<p>A missing <code>\n</code> leaves the next prompt on the same line. A literal <code>%</code> in the format must be written <code>%%</code>, or printf reads it as the start of a conversion. And <code>\c</code> inside the format stops all further output, which surprises anyone who expects it to print a backslash and a c.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>Does printf add a newline automatically?</h3>
+<p>No. Add \n to the format yourself, or the output runs into whatever comes next.</p>
+<h3>Why does printf print my text twice?</h3>
+<p>Because the format is reused for each remaining argument. Give the format one conversion per argument, or pass the whole string as a single argument.</p>
+<h3>How do I print a literal percent sign?</h3>
+<p>Write %% in the format string. A single % starts a conversion and takes the next characters as its specification.</p>
+
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/printf.1.html">printf(1), Linux manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Format and test text in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/shell-exit-codes-explained/">Shell exit codes explained</a>
+</li>
+<li>
+<a href="/guides/sed-substitute-delete-and-edit-in-place/">sed: substitute, delete and edit</a>
+</li>
+<li>
+<a href="/guides/awk-field-processing-explained/">awk field processing</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></footer></body></html>

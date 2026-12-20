@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>timeout: Run a Command With a Time Limit | BuyTools.si</title><meta name="description" content="timeout starts a command and kills it when the clock runs out, returning exit code 124. How the signal, the kill-after delay and the exit status behave.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/timeout-run-a-command-with-a-time-limit/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="timeout: Run a Command With a Time Limit | BuyTools.si">
+<meta property="og:description" content="timeout starts a command and kills it when the clock runs out, returning exit code 124. How the signal, the kill-after delay and the exit status behave."><meta property="og:url" content="https://buytools.si/guides/timeout-run-a-command-with-a-time-limit/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "timeout: Run a Command With a Time Limit", "description": "timeout starts a command and kills it when the clock runs out, returning exit code 124. How the signal, the kill-after delay and the exit status behave.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://buytools.si/guides/timeout-run-a-command-with-a-time-limit/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "timeout: Run a Command With a Time Limit", "item": "https://buytools.si/guides/timeout-run-a-command-with-a-time-limit/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">timeout: Run a Command With a Time Limit</li></ol></nav>
+<main class="wrap">
+<h1>timeout: Run a Command With a Time Limit</h1>
+<p>
+<strong>timeout runs a command and stops it if it is still going after a set duration, sending TERM by default. When it has to kill the command it exits with status 124, which lets a script tell a timeout apart from a normal failure.</strong>
+</p>
+<h2>How does timeout stop the command?</h2>
+<p>It starts the command as a child, waits for the duration, and sends a signal if the child is still running. The default is TERM, which a program can catch and clean up after; <code>-s KILL</code> sends an uncatchable kill instead.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>What exit status comes back?</h2>
+<p>124 when the command was stopped by the timeout, 125 if timeout itself failed, 126 if the command could not be run and 127 if it was not found. With <code>-p</code> the child keeps its own status instead, so a command that exits 1 by itself still reports 1.</p>
+<h2>How do you escalate when TERM is ignored?</h2>
+<p><code>-k</code> adds a second delay: <code>timeout -k 5 30 cmd</code> sends TERM at 30 seconds and KILL five seconds later if the process is still there. That is the usual shape for jobs that might be stuck in an uninterruptible wait.</p>
+<h2>Why does the command sometimes keep running?</h2>
+<p>Because timeout signals the child it started, and the child may have spawned its own children that are not in the same process group. <code>--foreground</code> changes how the process group and terminal signals are handled, and is what you want when timeout runs inside a script rather than at a prompt.</p>
+<h2>How do you use it in a script?</h2>
+<p>Put the duration first and read the status afterwards: <code>if timeout 10 curl -s URL; then ok; else echo "failed or timed out"; fi</code>. The duration accepts a suffix of <code>s</code>, <code>m</code>, <code>h</code> or <code>d</code>, and a duration of 0 disables that timeout.</p><table><thead><tr><th>Option</th><th>Effect</th></tr></thead><tbody><tr><td><code>-s SIGNAL</code></td><td>Signal sent on timeout, TERM by default</td></tr><tr><td><code>-k DURATION</code></td><td>Send KILL if still alive after this long</td></tr><tr><td><code>-p</code></td><td>Preserve the command own exit status</td></tr><tr><td><code>--foreground</code></td><td>Do not create a separate process group</td></tr></tbody></table>
+
+<h2>Frequently asked questions</h2>
+<h3>What does exit code 124 mean?</h3>
+<p>The command was still running when the time limit expired and timeout stopped it.</p>
+<h3>Can timeout kill a whole pipeline?</h3>
+<p>Not directly. It runs one command, so wrap the pipeline in a shell: timeout 30 bash -c "a | b".</p>
+<h3>Does timeout work on shell builtins?</h3>
+<p>Not on builtins, because it needs a program to start. Run the builtin inside a shell as the command instead.</p>
+
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/timeout.1.html">timeout(1), Linux manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Format and test text in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/nohup-and-detaching-a-long-command/">nohup and detaching a long command</a>
+</li>
+<li>
+<a href="/guides/shell-exit-codes-explained/">Shell exit codes explained</a>
+</li>
+<li>
+<a href="/guides/mktemp-create-temporary-files-safely/">mktemp: create temporary files safely</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></footer></body></html>

@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>seq: Print a Sequence of Numbers | BuyTools.si</title><meta name="description" content="seq prints counting numbers, with control over the step, the separator and zero padding. How FIRST, INCREMENT and LAST behave, and why the last number can drop.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/seq-print-a-sequence-of-numbers/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="seq: Print a Sequence of Numbers | BuyTools.si">
+<meta property="og:description" content="seq prints counting numbers, with control over the step, the separator and zero padding. How FIRST, INCREMENT and LAST behave, and why the last number can drop."><meta property="og:url" content="https://buytools.si/guides/seq-print-a-sequence-of-numbers/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "seq: Print a Sequence of Numbers", "description": "seq prints counting numbers, with control over the step, the separator and zero padding. How FIRST, INCREMENT and LAST behave, and why the last number can drop.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://buytools.si/guides/seq-print-a-sequence-of-numbers/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "seq: Print a Sequence of Numbers", "item": "https://buytools.si/guides/seq-print-a-sequence-of-numbers/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">seq: Print a Sequence of Numbers</li></ol></nav>
+<main class="wrap">
+<h1>seq: Print a Sequence of Numbers</h1>
+<p>
+<strong>seq prints a sequence of numbers from a first value to a last one, stepping by an increment. Called with one number it counts from 1, and its output is plain text, which makes it the usual way to build the numbers a shell loop needs.</strong>
+</p>
+<h2>What does seq print with one, two or three numbers?</h2>
+<p>With one argument it prints 1 up to that number. With two it takes them as FIRST and LAST. With three the middle value is the step: <code>seq 2 3 11</code> prints 2, 5, 8, 11.</p><p>When FIRST or INCREMENT is omitted the increment defaults to 1, and it stays positive even when LAST is smaller than FIRST, so <code>seq 5 1</code> prints nothing.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>Why does the last number sometimes not appear?</h2>
+<p>The sequence stops as soon as the next value would pass LAST. That is why <code>seq 1 2 10</code> ends at 9: adding 2 again would give 11, so 10 is never printed.</p>
+<h2>How do you count down?</h2>
+<p>Give a negative increment: <code>seq 10 -2 1</code> prints 10, 8, 6, 4, 2. A zero increment is refused, because the sequence would never end.</p>
+<h2>How do you pad numbers to the same width?</h2>
+<p><code>-w</code> pads with leading zeroes to the width of the widest number, so <code>seq -w 8 11</code> prints 08, 09, 10, 11. That matters when the names are sorted as text later, because 10 would otherwise sort before 8.</p>
+<h2>How do you change the separator or the format?</h2>
+<p><code>-s</code> replaces the newline between numbers: <code>seq -s " " 1 5</code> prints one line. <code>-f</code> takes a printf-style floating point format, so <code>seq -f "img%03g.jpg" 1 3</code> produces file names directly.</p><table><thead><tr><th>Option</th><th>Effect</th></tr></thead><tbody><tr><td><code>-w</code></td><td>Equal width, zero padded</td></tr><tr><td><code>-s STRING</code></td><td>Separator between numbers</td></tr><tr><td><code>-f FORMAT</code></td><td>printf-style format per number</td></tr></tbody></table>
+
+<h2>Frequently asked questions</h2>
+<h3>Is seq a shell builtin?</h3>
+<p>No. It is a separate program from GNU coreutils, so a loop that calls it once per iteration pays for a process each time.</p>
+<h3>Can seq print decimals?</h3>
+<p>Yes. FIRST, INCREMENT and LAST are floating point, so seq 0 0.5 2 prints 0, 0.5, 1, 1.5, 2.</p>
+<h3>How do I get a comma-separated list of numbers?</h3>
+<p>Use -s with a comma: seq -s, 1 5 prints 1,2,3,4,5 without a trailing newline.</p>
+
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/seq.1.html">seq(1), Linux manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Format and test text in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/shell-exit-codes-explained/">Shell exit codes explained</a>
+</li>
+<li>
+<a href="/guides/sort-text-lines-alphabetically/">Sort text lines alphabetically</a>
+</li>
+<li>
+<a href="/guides/printf-format-and-print-data-in-shell-scripts/">printf: format and print data</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></footer></body></html>
