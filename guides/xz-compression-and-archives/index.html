@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>xz: Compression Presets, Memory and Archives | BuyTools.si</title><meta name="description" content="xz compresses with LZMA2 and trades memory and time for ratio. What each preset sets, what decompression needs, and how to use xz inside a tar archive.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/xz-compression-and-archives/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="xz: Compression Presets, Memory and Archives | BuyTools.si">
+<meta property="og:description" content="xz compresses with LZMA2 and trades memory and time for ratio. What each preset sets, what decompression needs, and how to use xz inside a tar archive."><meta property="og:url" content="https://buytools.si/guides/xz-compression-and-archives/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "xz: Compression Presets, Memory and Archives", "description": "xz compresses with LZMA2 and trades memory and time for ratio. What each preset sets, what decompression needs, and how to use xz inside a tar archive.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://buytools.si/guides/xz-compression-and-archives/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "xz: Compression Presets, Memory and Archives", "item": "https://buytools.si/guides/xz-compression-and-archives/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">xz: Compression Presets, Memory and Archives</li></ol></nav>
+<main class="wrap">
+<h1>xz: Compression Presets, Memory and Archives</h1>
+<p>
+<strong>xz is a general-purpose compressor built on the LZMA2 algorithm. It usually beats gzip on size and loses to it on speed, and its presets set a dictionary size that decides both the ratio you get and the memory needed to decompress the file later.</strong>
+</p>
+<h2>What does the default xz run actually do?</h2>
+<p><code>xz file</code> compresses <code>file</code> to <code>file.xz</code> and removes the original unless you pass <code>-k</code>. With no preset the compressor uses <code>-6</code>, which sets an 8 MiB dictionary and a CRC64 integrity check. The output is the <code>.xz</code> container, whose first six bytes are always <code>FD 37 7A 58 5A 00</code>, so a file can be identified even when the extension was lost.</p><p><code>xz -l file.xz</code> prints the compressed and uncompressed size, the ratio, the integrity check and the memory needed to decompress, which is the number worth checking before you ship a file to a small machine.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>What does each preset change?</h2>
+<p>The preset is a shorthand for a group of settings, and the one that matters most is the dictionary size. Decompression needs roughly the dictionary size in memory plus a small overhead, so a file made with <code>-9</code> cannot be opened comfortably on a device with 64 MiB of RAM.</p><table><thead><tr><th>Preset</th><th>Dictionary</th><th>Decompress memory</th></tr></thead><tbody><tr><td>-0</td><td>256 KiB</td><td>About 1 MiB</td></tr><tr><td>-1</td><td>1 MiB</td><td>About 2 MiB</td></tr><tr><td>-2</td><td>2 MiB</td><td>About 3 MiB</td></tr><tr><td>-3, -4</td><td>4 MiB</td><td>About 5 MiB</td></tr><tr><td>-5, -6 (default)</td><td>8 MiB</td><td>About 9 MiB</td></tr><tr><td>-7</td><td>16 MiB</td><td>About 17 MiB</td></tr><tr><td>-8</td><td>32 MiB</td><td>About 33 MiB</td></tr><tr><td>-9</td><td>64 MiB</td><td>About 65 MiB</td></tr></tbody></table><p><code>-e</code> in extreme mode spends more CPU searching for a better match at the same preset, so <code>xz -9e</code> is slower than <code>xz -9</code> and usually smaller.</p>
+<h2>How do you use xz with tar?</h2>
+<ul><li><code>tar -cJf archive.tar.xz dir/</code> creates an xz-compressed archive; the capital <code>J</code> is the xz switch.</li><li><code>tar -xJf archive.tar.xz</code> unpacks one.</li><li><code>tar -tf archive.tar.xz</code> lists contents without extracting.</li><li>On older systems <code>tar -I xz</code> or a pipe through <code>xz -T0</code> gives the same result with more control.</li></ul><p>Compressing an already-compressed payload such as a JPEG, a ZIP or a video wastes time for almost no gain, because the redundancy the algorithm looks for is gone.</p>
+<h2>How do you speed up or slow down xz?</h2>
+<p><code>-T0</code> uses one thread per CPU core in multi-threaded mode, which helps on large files and costs a little ratio because each thread compresses its own block. <code>-T1</code> forces the single-threaded path. Threaded compression needs a recent xz: the option arrived in version 5.2.0, and distributions older than that reject it.</p><p>To trade ratio for speed, drop the preset. <code>xz -1</code> is several times faster than <code>-9</code> on typical text and produces a noticeably larger file, which is the right trade for a build artefact that is written once and read once.</p>
+<h2>When should you pick gzip or zstd instead?</h2>
+<ul><li>gzip is everywhere, decompresses fast and needs no extra memory, which is why HTTP responses still use it.</li><li>zstd sits between the two: much faster than xz at a similar ratio, and now supported by tar through <code>--zstd</code>.</li><li>xz wins when the file is stored or transferred once and read rarely, such as a release tarball or a long-term backup.</li></ul><p>For anything a browser will fetch, check what the server can negotiate rather than what compresses smallest.</p>
+<h2>Frequently asked questions</h2>
+<h3>Does xz delete the original file?</h3>
+<p>Yes, by default. Pass -k to keep it, and -f to overwrite an existing output file.</p>
+<h3>How much memory does decompression need?</h3>
+<p>Roughly the dictionary size plus a few megabytes. A file made with -9 needs about 65 MiB, one made with -6 needs about 9 MiB.</p>
+<h3>Can xz recover a damaged archive?</h3>
+<p>Usually not much. The format compresses in blocks, so a damaged block loses its own data and xz reports an error, but there is no redundancy to rebuild it.</p>
+<h3>Is .xz the same as .lzma?</h3>
+<p>No. The older .lzma format is a raw LZMA stream with no integrity check or block structure, while .xz adds both.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/xz.1.html">xz(1) manual page</a> <a href="https://tukaani.org/xz/xz-file-format.txt">XZ Utils file format specification</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Format and test text in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/gzip-vs-brotli-which-compression-for-your-website/">gzip vs Brotli for websites</a>
+</li>
+<li>
+<a href="/guides/tar-vs-zip-archive-format-differences/">tar: create and extract archives</a>
+</li>
+<li>
+<a href="/guides/sha256sum-and-file-checksums/">sha256sum and file checksums</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>

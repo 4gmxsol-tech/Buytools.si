@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>pgrep and kill: Finding and Signalling Processes | BuyTools.si</title><meta name="description" content="pgrep finds processes by name or full command line and kill sends them a signal. What SIGTERM and SIGKILL do, why -f matters, and when systemctl is the better stop.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/pgrep-and-kill-processes/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="pgrep and kill: Finding and Signalling Processes | BuyTools.si">
+<meta property="og:description" content="pgrep finds processes by name or full command line and kill sends them a signal. What SIGTERM and SIGKILL do, why -f matters, and when systemctl is the better stop."><meta property="og:url" content="https://buytools.si/guides/pgrep-and-kill-processes/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "pgrep and kill: Finding and Signalling Processes", "description": "pgrep finds processes by name or full command line and kill sends them a signal. What SIGTERM and SIGKILL do, why -f matters, and when systemctl is the better stop.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://buytools.si/guides/pgrep-and-kill-processes/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "pgrep and kill: Finding and Signalling Processes", "item": "https://buytools.si/guides/pgrep-and-kill-processes/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">pgrep and kill: Finding and Signalling Processes</li></ol></nav>
+<main class="wrap">
+<h1>pgrep and kill: Finding and Signalling Processes</h1>
+<p>
+<strong>pgrep finds processes by name or command line and prints their PIDs. kill sends a signal to a PID. The default signal is SIGTERM, which asks the process to shut down cleanly, and SIGKILL is the last resort that the kernel enforces without asking the process.</strong>
+</p>
+<h2>How does pgrep decide what matches?</h2>
+<p>By default pgrep matches the process name, which the kernel limits to 15 characters, so <code>pgrep nginx</code> matches a process whose name is exactly that. <code>pgrep -f</code> matches the full command line instead, which is what you need for a script started as <code>python3 worker.py --queue mail</code>.</p><ul><li><code>pgrep -u alice</code> restricts to one user.</li><li><code>pgrep -x sshd</code> requires an exact name match rather than a substring.</li><li><code>pgrep -a</code> prints the command line beside the PID, so you can see what you are about to kill.</li><li><code>pgrep -c</code> prints only the count.</li></ul><p><code>-f</code> is also the dangerous option: a broad pattern can match the shell running your own command, so read the list before signalling it.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>Which signal should you send?</h2>
+<table><thead><tr><th>Signal</th><th>Number</th><th>Effect</th></tr></thead><tbody><tr><td>SIGTERM</td><td>15</td><td>Asks the process to exit; it can clean up and can ignore it</td></tr><tr><td>SIGINT</td><td>2</td><td>Same as Ctrl-C; a foreground process usually stops</td></tr><tr><td>SIGHUP</td><td>1</td><td>Historically a hangup; many daemons reload their configuration</td></tr><tr><td>SIGKILL</td><td>9</td><td>Cannot be caught or ignored; the kernel removes the process at once</td></tr></tbody></table><p><code>kill -l</code> lists every signal name on the system. Send SIGTERM first, wait a few seconds, and use SIGKILL only if the process is still there.</p>
+<h2>What does kill actually do?</h2>
+<p><code>kill</code> is a shell builtin that calls the <code>kill(2)</code> system call. It takes a PID and a signal: <code>kill -TERM 1234</code>, or <code>kill 1234</code> which means the same thing. <code>kill -0 1234</code> sends no signal at all and only tests whether the process exists and you have permission to signal it, which is the correct way to check from a script.</p><p>A negative PID targets a process group: <code>kill -- -1234</code> signals every process in the group, which is how you stop a shell and everything it started. Only a process with the same or greater privilege can be signalled, which is why killing another user's process needs root.</p>
+<h2>Why is SIGKILL worse than it looks?</h2>
+<p>Because the process gets no chance to run cleanup. Temporary files stay, lock files stay, and data buffered in memory is lost. A database killed with SIGKILL recovers from its journal on the next start, which is slower and occasionally not free. A process in uninterruptible sleep on a stuck disk read ignores SIGKILL until the I/O completes, which is why a process can be unkillable and still appear in the list.</p><p>PID 1 is special: the kernel ignores SIGKILL sent to it, so a container whose init is wedged cannot be fixed from inside.</p>
+<h2>When should you use systemctl instead?</h2>
+<p>For anything managed by systemd, <code>systemctl stop unit</code> is the right command: it sends the signal configured in the unit, waits for the process to exit, and records the result in the journal. Killing the PID directly leaves systemd believing the service is still running until it notices the process is gone, and a service with <code>Restart=always</code> will simply start again. Use <code>systemctl kill -s SIGKILL unit</code> when the service must be forced.</p>
+<h2>Frequently asked questions</h2>
+<h3>What is the difference between pkill and kill?</h3>
+<p>pkill takes a pattern and signals every match; kill takes a PID. pkill uses the same matching rules as pgrep, including -f.</p>
+<h3>How do I kill every process of one name?</h3>
+<p>pkill -x name for an exact name, after checking the list with pgrep -a -x name. Never pkill -f with a pattern you have not tested.</p>
+<h3>Why does kill say operation not permitted?</h3>
+<p>The process belongs to another user, or it is a kernel thread. Use sudo or check that you have the right PID.</p>
+<h3>Does SIGKILL free the memory immediately?</h3>
+<p>The kernel reclaims the address space at once, but a parent that has not reaped the exit status keeps a zombie entry until it calls wait.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/pgrep.1.html">pgrep(1) manual page</a> <a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal(7) manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Work with text in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/ps-and-linux-process-states/">ps: processes and sorting</a>
+</li>
+<li>
+<a href="/guides/systemctl-units-enable-and-status/">systemctl units, enable and status</a>
+</li>
+<li>
+<a href="/guides/lsof-open-files-and-ports/">lsof: open files and ports</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>

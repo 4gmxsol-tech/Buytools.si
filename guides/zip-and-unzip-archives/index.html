@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>zip and unzip: Archives, Limits and Encoding | BuyTools.si</title><meta name="description" content="zip packs files into the PKZIP format and unzip reads them. How compression levels, exclusion patterns, Zip64 and filename encoding behave in practice.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/zip-and-unzip-archives/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="zip and unzip: Archives, Limits and Encoding | BuyTools.si">
+<meta property="og:description" content="zip packs files into the PKZIP format and unzip reads them. How compression levels, exclusion patterns, Zip64 and filename encoding behave in practice."><meta property="og:url" content="https://buytools.si/guides/zip-and-unzip-archives/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "zip and unzip: Archives, Limits and Encoding", "description": "zip packs files into the PKZIP format and unzip reads them. How compression levels, exclusion patterns, Zip64 and filename encoding behave in practice.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://buytools.si/guides/zip-and-unzip-archives/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "zip and unzip: Archives, Limits and Encoding", "item": "https://buytools.si/guides/zip-and-unzip-archives/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">zip and unzip: Archives, Limits and Encoding</li></ol></nav>
+<main class="wrap">
+<h1>zip and unzip: Archives, Limits and Encoding</h1>
+<p>
+<strong>zip creates archives in the PKZIP format, which Windows, macOS and Linux all read without extra software. unzip lists and extracts them. The two commands are simple, but filename encoding, the 4 GiB limit and the weakness of built-in encryption are worth knowing before you rely on them.</strong>
+</p>
+<h2>How do you create an archive?</h2>
+<p><code>zip -r archive.zip dir/</code> adds a directory and everything below it. Without <code>-r</code> zip archives only the files you name, not the contents of directories. <code>-9</code> selects maximum compression and <code>-0</code> stores files uncompressed, which is faster and sometimes larger.</p><ul><li><code>zip -r site.zip public/ -x '*.log'</code> excludes files by pattern.</li><li><code>zip -j flat.zip dir/*.txt</code> drops the directory path and stores only the names.</li><li><code>zip -e secret.zip file</code> prompts for a password.</li><li><code>zip -s 100m split.zip big.iso</code> splits the archive into 100 MB parts.</li></ul>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>What are the limits of the format?</h2>
+<table><thead><tr><th>Limit</th><th>Detail</th></tr></thead><tbody><tr><td>File size</td><td>4 GiB per entry in classic ZIP; Zip64 removes the limit and modern zip writes it automatically</td></tr><tr><td>Entry count</td><td>65,535 entries in classic ZIP; Zip64 again removes it</td></tr><tr><td>Compression</td><td>Deflate by default; bzip2 and LZMA are supported as options but not by every reader</td></tr><tr><td>Metadata</td><td>Unix permissions and symlinks are stored as extra fields that Windows ignores</td></tr></tbody></table><p>A file over 4 GiB is the classic failure: the archive is created, and an older extractor either truncates it or refuses it. Use Zip64-aware tools, which current zip and unzip both are.</p>
+<h2>Why do filenames come out garbled?</h2>
+<p>Because the ZIP format originally stored names in the local code page with no declaration of which one. An archive made on a Windows machine with a Greek or Japanese code page stores bytes that a UTF-8 system interprets differently, and the names turn into mojibake on extraction. Modern zip writes the UTF-8 flag when the name is not ASCII, which solves it for new archives.</p><p>For old archives, <code>unzip -O cp866 archive.zip</code> tells unzip which legacy encoding to assume; the option exists in unzip 6.0 and later on Linux. Without it, rename after extraction or use 7z, which detects more cases.</p>
+<h2>Is zip encryption safe?</h2>
+<p>No. The classic password option uses ZipCrypto, a stream cipher that is broken and can be attacked with known plaintext in seconds. AES-256 encryption exists as a ZIP extension and is supported by 7-Zip and WinZip, but not by every unzip implementation. For anything that matters, encrypt the archive with GPG or age and send the encrypted file, rather than relying on the archive's own password.</p>
+<h2>How do you list and extract safely?</h2>
+<ul><li><code>unzip -l archive.zip</code> lists entries without extracting anything.</li><li><code>unzip -q archive.zip -d target/</code> extracts quietly into a directory.</li><li><code>unzip -n</code> never overwrites existing files, and <code>-o</code> always does.</li><li><code>unzip -t archive.zip</code> tests the archive's integrity without writing files.</li></ul><p>Run <code>-l</code> first on an archive you did not create: paths containing <code>../</code> can write outside the target directory, which is how a zip-slip attack works. Newer unzip versions refuse those entries, but listing costs nothing.</p>
+<h2>Frequently asked questions</h2>
+<h3>Does zip preserve permissions?</h3>
+<p>It stores Unix permissions in an extra field, and unzip restores them on Unix. Windows ignores them.</p>
+<h3>What is the difference between zip and tar.gz?</h3>
+<p>zip compresses each file separately and keeps a central index, so any single member can be read without decompressing the rest. tar.gz compresses the whole stream, which usually gives a smaller archive.</p>
+<h3>Can unzip read a 7z file?</h3>
+<p>No. Use 7z or 7za for that format; unzip handles only ZIP archives.</p>
+<h3>Why is my zip bigger than the original?</h3>
+<p>The files were already compressed. Use -0 to store them without attempting compression.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/zip.1.html">zip(1) manual page</a> <a href="https://man7.org/linux/man-pages/man1/unzip.1.html">unzip(1) manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/pdf-merger/">Merge PDFs in the browser</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/xz-compression-and-archives/">xz compression and archives</a>
+</li>
+<li>
+<a href="/guides/tar-vs-zip-archive-format-differences/">tar: create and extract archives</a>
+</li>
+<li>
+<a href="/guides/gzip-vs-brotli-which-compression-for-your-website/">gzip vs Brotli for websites</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>

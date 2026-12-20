@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>lsof: Open Files, Ports and Deleted Data | BuyTools.si</title><meta name="description" content="lsof lists the files a process holds open, including sockets and deleted files still taking space. How to find what owns a port and why the answer can be empty.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/lsof-open-files-and-ports/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="lsof: Open Files, Ports and Deleted Data | BuyTools.si">
+<meta property="og:description" content="lsof lists the files a process holds open, including sockets and deleted files still taking space. How to find what owns a port and why the answer can be empty."><meta property="og:url" content="https://buytools.si/guides/lsof-open-files-and-ports/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "lsof: Open Files, Ports and Deleted Data", "description": "lsof lists the files a process holds open, including sockets and deleted files still taking space. How to find what owns a port and why the answer can be empty.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://buytools.si/guides/lsof-open-files-and-ports/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "lsof: Open Files, Ports and Deleted Data", "item": "https://buytools.si/guides/lsof-open-files-and-ports/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">lsof: Open Files, Ports and Deleted Data</li></ol></nav>
+<main class="wrap">
+<h1>lsof: Open Files, Ports and Deleted Data</h1>
+<p>
+<strong>lsof lists every file descriptor held open by running processes, and on Unix a network socket is a file descriptor too. That makes it the tool for finding which process owns a port, which process holds a mounted directory, and which process keeps a deleted file alive on disk.</strong>
+</p>
+<h2>How do you find the process using a port?</h2>
+<p><code>lsof -i :8080</code> shows every process with a socket on port 8080. Add <code>-P</code> to print port numbers instead of service names and <code>-n</code> to skip reverse DNS, which makes the output appear immediately instead of after a resolver timeout. <code>lsof -iTCP -sTCP:LISTEN -P -n</code> lists only listening TCP sockets, which is the practical replacement for the old <code>netstat -tlnp</code>.</p><p>If the result is empty, the process may belong to another user: on Linux, seeing other users' descriptors needs root or the <code>CAP_SYS_PTRACE</code> capability.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>What else can lsof tell you?</h2>
+<ul><li><code>lsof -p 1234</code> lists everything one process has open, including its libraries and current directory.</li><li><code>lsof +D /srv/data</code> finds processes with any file open under a directory, which is how you find what blocks an unmount.</li><li><code>lsof -u alice</code> filters by user and <code>lsof -c nginx</code> by command name.</li><li><code>lsof -t -i :8080</code> prints only PIDs, ready to pipe into <code>xargs kill</code>.</li></ul><p>The columns worth reading are FD for the descriptor type, TYPE for the kind of object, and NAME for the path or socket address. A TYPE of <code>REG</code> is a regular file, <code>DIR</code> a directory, <code>IPv4</code> or <code>IPv6</code> a socket.</p>
+<h2>Why does disk space stay used after deleting a file?</h2>
+<p>Because a process still holds it open. The directory entry is gone, so <code>du</code> no longer counts it, but the blocks are only freed when the last descriptor closes. <code>lsof +L1</code> lists files with a link count below one, which is exactly this case. The fix is to restart or reload the process, or to truncate the file through its descriptor in <code>/proc/&lt;pid&gt;/fd</code>.</p><p>This is the usual explanation for a log partition that is full while the files in it look small: a deleted log held open by a daemon that never reopened it.</p>
+<h2>How does lsof differ from ss?</h2>
+<table><thead><tr><th>Tool</th><th>Scope</th><th>Best for</th></tr></thead><tbody><tr><td>lsof</td><td>All open files and sockets</td><td>Finding which process owns a file or port, including deleted files</td></tr><tr><td>ss</td><td>Sockets only</td><td>Fast socket state, queues and timers</td></tr><tr><td>fuser</td><td>Files and ports</td><td>One-line answers such as <code>fuser -n tcp 8080</code></td></tr></tbody></table><p>ss reads kernel tables directly and is much faster on a busy host; lsof walks every process and can take seconds.</p>
+<h2>What slows lsof down or makes it fail?</h2>
+<p>lsof reads <code>/proc</code> for every process, so on a host with thousands of processes it is slow, and on a host with network-mounted filesystems it can hang while it resolves paths. Restrict the query with <code>-p</code>, <code>-i</code> or <code>+D</code> rather than running it bare, and avoid <code>+D</code> on a large tree because it stats every file below it.</p>
+<h2>Frequently asked questions</h2>
+<h3>Why does lsof -i :80 show nothing while the site works?</h3>
+<p>The service is probably listening on IPv6 only, or you are not root. Try lsof -i :80 as root and check both IPv4 and IPv6 sockets.</p>
+<h3>Does lsof change anything?</h3>
+<p>No. It only reads kernel state.</p>
+<h3>What does the FD column mean?</h3>
+<p>The descriptor number and its type: cwd is the working directory, txt the executable, mem a memory-mapped file, and a number is a plain open file.</p>
+<h3>Can lsof show a file on another machine?</h3>
+<p>Only if it is mounted locally. For a network filesystem, run lsof on the server that exports it.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man8/lsof.8.html">lsof(8) manual page</a> <a href="https://man7.org/linux/man-pages/man8/ss.8.html">ss(8) manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Inspect text and logs in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/ss-and-ip-versus-netstat-and-ifconfig/">ss and ip: network tools</a>
+</li>
+<li>
+<a href="/guides/df-vs-du-why-free-space-disagrees/">df vs du: why free space disagrees</a>
+</li>
+<li>
+<a href="/guides/systemctl-units-enable-and-status/">systemctl units, enable and status</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>

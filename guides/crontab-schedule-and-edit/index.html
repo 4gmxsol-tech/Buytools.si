@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>crontab: Fields, PATH and Missed Runs | BuyTools.si</title><meta name="description" content="A crontab line has five time fields and a command. How the fields are read, why jobs fail on PATH, how output is mailed, and what cron does not do when the machine is off.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/crontab-schedule-and-edit/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="crontab: Fields, PATH and Missed Runs | BuyTools.si">
+<meta property="og:description" content="A crontab line has five time fields and a command. How the fields are read, why jobs fail on PATH, how output is mailed, and what cron does not do when the machine is off."><meta property="og:url" content="https://buytools.si/guides/crontab-schedule-and-edit/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "crontab: Fields, PATH and Missed Runs", "description": "A crontab line has five time fields and a command. How the fields are read, why jobs fail on PATH, how output is mailed, and what cron does not do when the machine is off.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://buytools.si/guides/crontab-schedule-and-edit/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "crontab: Fields, PATH and Missed Runs", "item": "https://buytools.si/guides/crontab-schedule-and-edit/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">crontab: Fields, PATH and Missed Runs</li></ol></nav>
+<main class="wrap">
+<h1>crontab: Fields, PATH and Missed Runs</h1>
+<p>
+<strong>crontab schedules commands to run at fixed times using five time fields: minute, hour, day of month, month and day of week. Cron does not run a job that was missed while the machine was off, and it starts jobs with a minimal environment, which is the cause of most jobs that work by hand and fail on schedule.</strong>
+</p>
+<h2>How are the five fields read?</h2>
+<p>A line has five time fields followed by the command. The fields are minute 0-59, hour 0-23, day of month 1-31, month 1-12, and day of week 0-7 where both 0 and 7 mean Sunday. <code>*</code> means every value, <code>*/5</code> means every fifth value, <code>1-5</code> is a range and <code>1,15</code> is a list.</p><table><thead><tr><th>Expression</th><th>Meaning</th></tr></thead><tbody><tr><td><code>0 3 * * *</code></td><td>03:00 every day</td></tr><tr><td><code>*/15 * * * *</code></td><td>Every 15 minutes</td></tr><tr><td><code>30 8 * * 1-5</code></td><td>08:30 Monday to Friday</td></tr><tr><td><code>0 0 1 * *</code></td><td>Midnight on the first of each month</td></tr></tbody></table><p>When both day of month and day of week are restricted, the job runs when either matches, not only when both do. That surprise is worth avoiding: restrict one of the two.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>Why does a job work by hand and fail in cron?</h2>
+<p>Because cron starts with almost nothing in the environment. Debian's cron sets <code>PATH=/usr/bin:/bin</code> and no other variables, so a command that lives in <code>/usr/local/bin</code> is simply not found. Two habits fix it: write absolute paths in the command, and set the environment at the top of the crontab where it is allowed:</p><p><code>PATH=/usr/local/bin:/usr/bin:/bin</code> on its own line, above the jobs. The working directory is the user's home, not the directory you were in when you tested.</p>
+<h2>Where does the output go?</h2>
+<p>Cron mails the job's standard output and standard error to the local user, which on a machine without a mail system means it is discarded. Redirect both to a file or to <code>/dev/null</code> deliberately: <code>0 3 * * * /usr/local/bin/backup.sh &gt;&gt; /var/log/backup.log 2&gt;&amp;1</code>. Without a redirect, a chatty job fills a mail spool that nobody reads.</p><p>A percent sign inside the command is special: cron turns it into a newline and treats everything after the first one as standard input. Escape it as <code>\%</code> when it is part of an argument, which comes up with <code>date +\%Y-\%m-\%d</code>.</p>
+<h2>How do you edit and inspect a crontab?</h2>
+<ul><li><code>crontab -l</code> prints your current table.</li><li><code>crontab -e</code> opens it in your editor and installs it when you save.</li><li><code>crontab -r</code> removes the whole table without asking; there is no undo, so export it first.</li><li><code>crontab -u alice -l</code> reads another user's table, which needs root.</li></ul><p>System-wide jobs live in <code>/etc/crontab</code> and <code>/etc/cron.d/</code>, where each line carries a sixth field for the user to run as. The shortcuts <code>@daily</code>, <code>@hourly</code>, <code>@weekly</code> and <code>@reboot</code> are accepted in place of the five fields.</p>
+<h2>What happens when the machine is off?</h2>
+<p>Nothing. Classic cron has no memory of missed runs, so a nightly job on a laptop that was asleep at 03:00 does not run at 09:00. If catching up matters, use a systemd timer with <code>Persistent=true</code>, which runs the job once after boot if the scheduled time passed while the system was down. Another option is <code>anacron</code>, which is designed for machines that are not always on and works in day granularity.</p>
+<h2>Frequently asked questions</h2>
+<h3>What is the difference between cron and systemd timers?</h3>
+<p>Cron is simpler and portable across Unix systems; systemd timers add logging through journald, dependencies and catch-up runs with Persistent=true.</p>
+<h3>Can two jobs in one crontab run at the same time?</h3>
+<p>Yes. Cron starts each line independently and does not wait for the previous one, so overlapping runs are your problem to prevent with a lock file.</p>
+<h3>How do I run a job every 30 seconds?</h3>
+<p>Cron cannot express it; the smallest unit is a minute. Run a loop inside the command or use a timer with a shorter interval.</p>
+<h3>Which timezone does cron use?</h3>
+<p>The system timezone, unless the daemon is configured otherwise. A crontab has no per-line timezone field.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man5/crontab.5.html">crontab(5) manual page</a> <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html">systemd.timer manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/unix-timestamp-converter/">Convert Unix timestamps in the browser</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/journalctl-read-and-filter-systemd-logs/">journalctl: read and filter logs</a>
+</li>
+<li>
+<a href="/guides/systemctl-units-enable-and-status/">systemctl units, enable and status</a>
+</li>
+<li>
+<a href="/guides/nohup-and-detaching-a-long-command/">nohup and background jobs</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>

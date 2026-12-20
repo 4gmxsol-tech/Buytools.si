@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>dig: Query Types, Servers and Reading Answers | BuyTools.si</title><meta name="description" content="dig queries DNS directly and prints the full answer, authority and additional sections. How to read the status line, choose a server and trace a delegation.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/dig-dns-query-tool-explained/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="dig: Query Types, Servers and Reading Answers | BuyTools.si">
+<meta property="og:description" content="dig queries DNS directly and prints the full answer, authority and additional sections. How to read the status line, choose a server and trace a delegation."><meta property="og:url" content="https://buytools.si/guides/dig-dns-query-tool-explained/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "dig: Query Types, Servers and Reading Answers", "description": "dig queries DNS directly and prints the full answer, authority and additional sections. How to read the status line, choose a server and trace a delegation.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://buytools.si/guides/dig-dns-query-tool-explained/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "dig: Query Types, Servers and Reading Answers", "item": "https://buytools.si/guides/dig-dns-query-tool-explained/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">dig: Query Types, Servers and Reading Answers</li></ol></nav>
+<main class="wrap">
+<h1>dig: Query Types, Servers and Reading Answers</h1>
+<p>
+<strong>dig sends a DNS query and prints the full response, including the answer section, the authority section and the flags. It is part of the BIND utilities and is the standard way to check what a name actually resolves to, rather than what a resolver cache thinks.</strong>
+</p>
+<h2>What does a plain dig command return?</h2>
+<p><code>dig example.com</code> sends an A record query to the resolver in <code>/etc/resolv.conf</code> and prints four sections plus a status line. The status line carries the query time, the server that answered and the response size. The flags line carries <code>qr</code> for a response, <code>aa</code> for an authoritative answer, <code>rd</code> for recursion desired and <code>ra</code> for recursion available. The <code>ANSWER:</code> count tells you how many records came back, and an answer count of zero with status <code>NOERROR</code> is a valid result, not a failure.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>How do you ask a specific server or for a specific record type?</h2>
+<ul><li><code>dig @1.1.1.1 example.com</code> asks Cloudflare's resolver instead of the local one.</li><li><code>dig example.com MX</code> asks for mail records; AAAA, TXT, NS, SOA, CNAME and CAA work the same way.</li><li><code>dig example.com +short</code> prints only the answer data, one value per line.</li><li><code>dig +noall +answer example.com</code> prints the answer section without the rest of the response.</li><li><code>dig -x 192.0.2.10</code> runs a reverse lookup in the <code>in-addr.arpa</code> domain.</li></ul><p>Adding <code>+tcp</code> forces a TCP query, which is worth doing when a response is larger than a UDP packet and gets truncated with the <code>tc</code> flag.</p>
+<h2>How do you read a TTL?</h2>
+<p>Each record carries a TTL in seconds, the second column of the answer line. It is the remaining time the answering server will let the record be cached, not the value the zone owner configured, so the same query made twice returns a smaller number the second time. A TTL of 300 means a change to the record can take up to five minutes to be seen everywhere, which is why records are lowered before a migration and raised again after it.</p>
+<h2>How do you trace a delegation?</h2>
+<p><code>dig +trace example.com</code> starts at the root servers and follows referrals down through the TLD to the authoritative nameserver for the zone, printing each step. It ignores your resolver and does its own recursion, so it shows where a delegation breaks rather than what your cache believes. The same view is available in <code>dig +nssearch example.com</code>, which lists the authoritative nameservers and their SOA serials, useful for confirming that two servers are serving the same zone version.</p>
+<h2>What do the status codes mean?</h2>
+<table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody><tr><td>NOERROR</td><td>The query was answered; the answer count may still be zero</td></tr><tr><td>NXDOMAIN</td><td>The name does not exist in the zone</td></tr><tr><td>SERVFAIL</td><td>The server failed to resolve, often a broken delegation or DNSSEC failure</td></tr><tr><td>REFUSED</td><td>The server declines to answer for that name or client</td></tr></tbody></table><p>On a system that runs systemd-resolved, <code>resolvectl query example.com</code> shows which link and server answered, which dig cannot tell you because it bypasses the stub resolver.</p>
+<h2>Frequently asked questions</h2>
+<h3>Is dig installed by default?</h3>
+<p>On many Linux systems it is not; it ships in the bind-utils or dnsutils package. host and nslookup are smaller alternatives with less detail.</p>
+<h3>Does dig use my hosts file?</h3>
+<p>No. It queries DNS directly and ignores /etc/hosts, so a name that works in a browser can still fail in dig.</p>
+<h3>What does the number after the record mean?</h3>
+<p>The TTL in seconds, followed by the record class (IN for internet) and the record type.</p>
+<h3>Why does dig exit with status 9?</h3>
+<p>Status 9 means no reply arrived before the timeout. A SERVFAIL or NXDOMAIN answer still counts as a reply.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://bind9.readthedocs.io/en/latest/manpages.html">dig manual page (BIND 9)</a> <a href="https://www.freedesktop.org/software/systemd/man/latest/resolvectl.html">resolvectl manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Check configuration text in the Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/dns-ttl-and-propagation-explained/">DNS TTL and propagation explained</a>
+</li>
+<li>
+<a href="/guides/curl-command-line-explained/">curl command line explained</a>
+</li>
+<li>
+<a href="/guides/openssl-s-client-tls-connection-testing-explained/">openssl s_client TLS testing</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>

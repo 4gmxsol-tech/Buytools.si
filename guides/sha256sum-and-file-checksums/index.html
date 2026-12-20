@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>sha256sum: Checksums, Verification and Limits | BuyTools.si</title><meta name="description" content="sha256sum prints a 64-character SHA-256 digest and verifies a checksum file. How the output format works, how to check a download, and what a checksum does not prove.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/sha256sum-and-file-checksums/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="sha256sum: Checksums, Verification and Limits | BuyTools.si">
+<meta property="og:description" content="sha256sum prints a 64-character SHA-256 digest and verifies a checksum file. How the output format works, how to check a download, and what a checksum does not prove."><meta property="og:url" content="https://buytools.si/guides/sha256sum-and-file-checksums/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "sha256sum: Checksums, Verification and Limits", "description": "sha256sum prints a 64-character SHA-256 digest and verifies a checksum file. How the output format works, how to check a download, and what a checksum does not prove.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://buytools.si/guides/sha256sum-and-file-checksums/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "sha256sum: Checksums, Verification and Limits", "item": "https://buytools.si/guides/sha256sum-and-file-checksums/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">sha256sum: Checksums, Verification and Limits</li></ol></nav>
+<main class="wrap">
+<h1>sha256sum: Checksums, Verification and Limits</h1>
+<p>
+<strong>sha256sum reads a file and prints a 256-bit SHA-256 digest as 64 hexadecimal characters. It is the standard way to check that a download arrived intact, and it proves nothing about who made the file, because anyone can compute the same digest.</strong>
+</p>
+<h2>What does the output of sha256sum look like?</h2>
+<p><code>sha256sum debian.iso</code> prints one line: the 64-character digest, two spaces, then the filename. The two spaces mean the file was read in text mode; a single asterisk in that position marks binary mode, which matters on systems that translate line endings. The digest is always 64 characters because SHA-256 is fixed at 256 bits, and the filename is printed exactly as you passed it.</p><p><code>sha256sum -b file</code> forces binary mode, and <code>sha256sum -z</code> ends the line with a null byte instead of a newline so a script can handle filenames containing spaces or newlines.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>How do you verify a downloaded file?</h2>
+<ul><li>Put the published checksum in a file, for example <code>sha256sum -c SHA256SUMS</code> against a file in the standard <code>digest  filename</code> format.</li><li>Run <code>sha256sum -c SHA256SUMS</code>; each line reports <code>OK</code> or <code>FAILED</code>.</li><li><code>--ignore-missing</code> skips entries for files you did not download, and <code>--quiet</code> prints only failures.</li><li><code>--status</code> prints nothing at all and sets the exit code, which is what a script should test.</li></ul><p>The exit code is 0 only when every checked file matched, so a build script can rely on it without parsing text.</p>
+<h2>What is the equivalent on macOS and Windows?</h2>
+<table><thead><tr><th>System</th><th>Command</th></tr></thead><tbody><tr><td>Linux (GNU coreutils)</td><td><code>sha256sum file</code></td></tr><tr><td>macOS</td><td><code>shasum -a 256 file</code></td></tr><tr><td>Any system with OpenSSL</td><td><code>openssl dgst -sha256 file</code></td></tr><tr><td>Windows PowerShell</td><td><code>Get-FileHash -Algorithm SHA256 file</code></td></tr></tbody></table><p>The digests are identical across all of them, because the hash function is the same; only the output format differs.</p>
+<h2>What does a checksum not prove?</h2>
+<p>A checksum detects corruption in transit, a truncated download or a damaged disk. It does not detect tampering by someone who can change both the file and the published digest, because SHA-256 has no key: anyone who alters the file can recompute the hash and publish a matching line. For authenticity you need a signature over the digest, such as a GPG signature or a minisign key, verified against a public key you already trust.</p><p>This is why release pages publish <code>SHA256SUMS</code> together with <code>SHA256SUMS.sig</code>: the digest is convenient, the signature is the part that carries authority.</p>
+<h2>Should you use SHA-256 or something else?</h2>
+<ul><li>SHA-256 remains the default choice for file integrity and is not broken for that purpose.</li><li>SHA-1 and MD5 are unsuitable for security decisions; collisions are practical for MD5 and demonstrated for SHA-1.</li><li>BLAKE3 is faster on modern hardware and is a reasonable choice for internal pipelines.</li><li>For password storage none of these apply; use a memory-hard function such as Argon2id instead.</li></ul><p>Matching the algorithm a project already publishes is usually better than switching, because the tooling around a release expects one name.</p>
+<h2>Frequently asked questions</h2>
+<h3>How long is a SHA-256 hash?</h3>
+<p>256 bits, printed as 64 hexadecimal characters.</p>
+<h3>Can I hash a directory?</h3>
+<p>Not directly. Use find with -exec sha256sum, or create a tar archive first and hash that.</p>
+<h3>Why did my checksum fail after a successful download?</h3>
+<p>Usually a truncated transfer, an HTML error page saved under the wrong name, or line-ending translation on Windows. Re-download and compare sizes.</p>
+<h3>Is a checksum a password?</h3>
+<p>No. It is a one-way digest of a file, not a secret, and publishing it is normal.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/sha256sum.1.html">sha256sum(1) manual page</a> <a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final">NIST FIPS 180-4, Secure Hash Standard</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Check text and data in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/xz-compression-and-archives/">xz compression and archives</a>
+</li>
+<li>
+<a href="/guides/openssl-s-client-tls-connection-testing-explained/">openssl s_client TLS testing</a>
+</li>
+<li>
+<a href="/guides/base64-encoding-explained-with-examples/">Base64 encoding explained</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>
