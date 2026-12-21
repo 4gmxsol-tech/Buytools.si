@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>ssh-keygen: Creating and Managing SSH Keys | BuyTools.si</title><meta name="description" content="ssh-keygen makes the key pair ssh uses to log in without a password. Which key type to pick, what the passphrase protects, and how to read a fingerprint or remove a stale host key.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/ssh-keygen-create-and-manage-ssh-keys/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="ssh-keygen: Creating and Managing SSH Keys | BuyTools.si">
+<meta property="og:description" content="ssh-keygen makes the key pair ssh uses to log in without a password. Which key type to pick, what the passphrase protects, and how to read a fingerprint or remove a stale host key."><meta property="og:url" content="https://buytools.si/guides/ssh-keygen-create-and-manage-ssh-keys/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "ssh-keygen: Creating and Managing SSH Keys", "description": "ssh-keygen makes the key pair ssh uses to log in without a password. Which key type to pick, what the passphrase protects, and how to read a fingerprint or remove a stale host key.", "datePublished": "2026-12-21", "dateModified": "2026-12-21", "mainEntityOfPage": "https://buytools.si/guides/ssh-keygen-create-and-manage-ssh-keys/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "ssh-keygen: Creating and Managing SSH Keys", "item": "https://buytools.si/guides/ssh-keygen-create-and-manage-ssh-keys/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">ssh-keygen: Creating and Managing SSH Keys</li></ol></nav>
+<main class="wrap">
+<h1>ssh-keygen: Creating and Managing SSH Keys</h1>
+<p>
+<strong>ssh-keygen creates the key pair that ssh uses to log in without a password: a private key that stays on your machine and a public key that goes to the server. It also reads fingerprints, removes stale host keys from known_hosts and converts keys for other tools.</strong>
+</p>
+</p>
+<h2>What does ssh-keygen create?</h2>
+<p>Run with no arguments it asks where to save the key and for a passphrase, then writes two files under <code>~/.ssh</code>: the private key and a <code>.pub</code> file with the matching public key. The default names follow the key type, so an ECDSA key becomes <code>id_ecdsa</code> and <code>id_ecdsa.pub</code>, an Ed25519 key becomes <code>id_ed25519</code>, and ssh reads those files when a login attempt is made. The private file must not be readable by anyone but you; the public file is not a secret.</p>
+<h2>Which key type should you use?</h2>
+<p>Without <code>-t</code> the default is <code>ecdsa</code>. Adding <code>-t ed25519</code> produces an Ed25519 key, which is short, fast and the type most current guides recommend. <code>-t rsa</code> still works and defaults to 3072 bits, with 1024 as the minimum. The comment is set to <code>user@host</code> when the key is created and can be changed later with <code>-c</code>.</p>
+<p>The comparison of Ed25519 and RSA, including which servers still refuse one or the other, is in the guide to <a href="/guides/ssh-key-types-ed25519-vs-rsa-explained/">SSH key types</a>.</p>
+<aside class="ad-slot ad-d250" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-box"><script>if(window.innerWidth>=768){atOptions={'key':'823b02f7bebf1515b0c35c679b3fb8de','format':'iframe','height':250,'width':300,'params':{}};document.write('<scr'+'ipt src="https://bicea.org/22/823b02f7bebf1515b0c35c679b3fb8de"></scr'+'ipt>')}</script></div></aside>
+<h2>What does the passphrase protect?</h2>
+<p>It encrypts the private key file, using a key-derivation function to slow down guessing: <code>ssh-keygen</code> uses bcrypt_pbkdf with 32 rounds by default, and <code>-a</code> raises the count. The passphrase is never sent to the server and does not replace the key; it protects the file if it is copied or stolen. <code>ssh-keygen -p -f ~/.ssh/id_ed25519</code> changes it, and the same operation re-encrypts the key, which is also how you raise the round count on an older key. Loading the key into ssh-agent once per session is the usual way to avoid typing it repeatedly.</p>
+<h2>How do you install the public key on a server?</h2>
+<p>Append the contents of the <code>.pub</code> file to <code>~/.ssh/authorized_keys</code> on the account you want to log in as. That file is what the server checks, and the private key never leaves your machine. Copy the whole line, including the <code>ssh-ed25519</code> or <code>ssh-rsa</code> prefix and the comment. Keep the file, the <code>~/.ssh</code> directory and your home directory unwritable by other users: sshd refuses the file if any of them can be changed by someone else.</p>
+<h2>How do you read a fingerprint?</h2>
+<p><code>ssh-keygen -l -f ~/.ssh/id_ed25519.pub</code> prints the key size, the fingerprint and the comment. The fingerprint is hashed with SHA-256 by default; <code>-E md5</code> gives the older MD5 form that some consoles still show. Comparing that string with the one a host or a colleague reads out is how you check that a key is the one you expect.</p>
+<h2>How do you remove a stale host key?</h2>
+<p>When a server is rebuilt, ssh refuses to connect because the key in <code>known_hosts</code> no longer matches. <code>ssh-keygen -R hostname</code> removes every entry for that host, including hashed entries, and <code>-F hostname</code> shows what is there before you delete it. <code>-H</code> hashes the hostnames in a <code>known_hosts</code> file, which is what lets <code>-R</code> find them again.</p>
+<h2>How do you convert a key for another tool?</h2>
+<table><thead><tr><th>Task</th><th>Command</th></tr></thead><tbody><tr><td>Print the public key from a private key</td><td><code>ssh-keygen -y -f id_ed25519</code></td></tr><tr><td>Export a public key for another program</td><td><code>ssh-keygen -e -f id_ed25519.pub</code>, RFC 4716 by default</td></tr><tr><td>Import a key from another program</td><td><code>ssh-keygen -i -f key.rfc4716</code></td></tr><tr><td>Store a private key in the old PEM format</td><td><code>ssh-keygen -p -m PEM -f id_rsa</code></td></tr></tbody></table>
+<p>New private keys are written in OpenSSH's own format, which keeps the comment inside the file and protects the key at rest better than PEM. The conversions exist for tools that have not caught up.</p>
+<h2>Frequently asked questions</h2>
+<h3>Where does ssh look for keys?</h3>
+<p>In ~/.ssh. The default names follow the key type, so ssh tries id_ed25519, id_ecdsa, id_rsa and the other default files when a login attempt starts.</p>
+<h3>What is the .pub file for?</h3>
+<p>It is the public half, the line you copy into authorized_keys on the server. There is no need to keep it secret.</p>
+<h3>Can I share my private key?</h3>
+<p>No. Anyone who holds it can log in as you wherever it is authorised, and the passphrase only slows them down.</p>
+<h3>Why does ssh still ask for a password?</h3>
+<p>The server did not accept the key: the public key is not in authorized_keys, the file or ~/.ssh is writable by other users, or the server has public key authentication turned off.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/ssh-keygen.1.html">ssh-keygen(1) manual page</a> <a href="https://man7.org/linux/man-pages/man8/sshd.8.html">sshd(8) manual page</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Work with text in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/ssh-key-types-ed25519-vs-rsa-explained/">SSH key types: Ed25519 versus RSA</a>
+</li>
+<li>
+<a href="/guides/ssh-agent-and-key-passphrases-explained/">ssh-agent and key passphrases</a>
+</li>
+<li>
+<a href="/guides/ssh-config-file-explained-hosts-proxyjump-and-keys/">The ssh config file: hosts, ProxyJump and keys</a>
+</li>
+<li>
+<a href="/guides/chmod-file-permissions-explained-755-644-777/">chmod: file permissions</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>
