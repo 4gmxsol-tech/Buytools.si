@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>split: Splitting Files into Smaller Parts | BuyTools.si</title><meta name="description" content="split cuts a file into numbered pieces by byte size, line count or chunk count. What -b, -l and -n do, how the suffix naming works, and how to join the pieces back.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/split-files-into-parts-and-rejoin-them/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si"><meta property="og:title" content="split: Splitting Files into Smaller Parts | BuyTools.si">
+<meta property="og:description" content="split cuts a file into numbered pieces by byte size, line count or chunk count. What -b, -l and -n do, how the suffix naming works, and how to join the pieces back."><meta property="og:url" content="https://buytools.si/guides/split-files-into-parts-and-rejoin-them/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "split: Splitting Files into Smaller Parts", "description": "split cuts a file into numbered pieces by byte size, line count or chunk count. What -b, -l and -n do, how the suffix naming works, and how to join the pieces back.", "datePublished": "2026-12-23", "dateModified": "2026-12-23", "mainEntityOfPage": "https://buytools.si/guides/split-files-into-parts-and-rejoin-them/", "author": {"@type": "Organization", "name": "BuyTools.si"}, "publisher": {"@type": "Organization", "name": "BuyTools.si", "url": "https://buytools.si/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://buytools.si/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://buytools.si/guides/"}, {"@type": "ListItem", "position": 3, "name": "split: Splitting Files into Smaller Parts", "item": "https://buytools.si/guides/split-files-into-parts-and-rejoin-them/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css"><style>.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bfd602fa29d4da29e993384d252130f"}'></script><!-- End Cloudflare Web Analytics -->
+</head><body><nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">split: Splitting Files into Smaller Parts</li></ol></nav>
+<main class="wrap">
+<h1>split: Splitting Files into Smaller Parts</h1>
+<p>
+<strong>split cuts one file into a series of smaller files. By default it writes 1000 lines per piece with the prefix <code>x</code>, producing xaa, xab and so on, and it can also split by byte size, by record count or into a fixed number of chunks. The pieces are plain consecutive slices of the input, so joining them in name order gives the original file back.</strong>
+</p>
+<h2>What does split do with no options?</h2>
+<p>Run as <code>split bigfile.txt</code> and it reads bigfile.txt and writes pieces named xaa, xab, xac, and so on, each holding 1000 lines. With no file argument, or with <code>-</code> in its place, it reads standard input, which is how it works in a pipe: <code>zcat log.gz | split -l 5000 - part-</code>. The prefix is the last argument, so <code>split -l 5000 log.txt part-</code> writes part-aa, part-ab and so on.</p>
+<h2>How do you split by size?</h2>
+<p><code>-b</code> takes a size per output file: <code>split -b 25M backup.tar.gz part-</code>. Sizes accept an optional unit, and the unit decides the multiplier: <code>K</code>, <code>M</code>, <code>G</code>, <code>T</code> and the rest of the binary prefixes are powers of 1024, while <code>KB</code>, <code>MB</code> and <code>GB</code> are powers of 1000. <code>KiB</code>, <code>MiB</code> and similar spellings are accepted for the binary values as well.</p>
+<p><code>-b</code> cuts wherever the byte count lands, so a line can end up split across two pieces. When the file is line-based and the cut has to fall between records, use <code>-C</code> instead: it puts at most that many bytes of whole records in each output file and lets the actual size come out slightly under the limit.</p>
+<h2>How do you split by line count?</h2>
+<p><code>-l</code> sets the number of lines per piece: <code>split -l 500 access.log log-</code>. A record is a line by default; <code>-t</code> changes the separator, and <code>-t '\0'</code> makes NUL the record separator, which is what you want for output from <code>find -print0</code> or any other NUL-delimited stream.</p>
+<h2>How do you split into a fixed number of parts?</h2>
+<p><code>-n</code> takes the number of chunks rather than the size of each one. It has several forms:</p>
+<table><thead><tr><th>Form</th><th>What it produces</th></tr></thead><tbody><tr><td><code>-n 5</code></td><td>5 files of roughly equal size, cut on byte boundaries</td></tr><tr><td><code>-n l/5</code></td><td>5 files split without breaking lines</td></tr><tr><td><code>-n r/5</code></td><td>5 files with lines dealt out round robin, so line 1 goes to the first file, line 2 to the second, and so on</td></tr><tr><td><code>-n 3/5</code></td><td>the third of those five chunks, written to standard output</td></tr><tr><td><code>-n l/3/5</code></td><td>the third chunk of a line-safe split, written to standard output</td></tr></tbody></table>
+<p>Adding <code>K/</code> to any form sends just that chunk to standard output, which is how you hand one slice to a worker without writing the rest to disk. <code>-e</code> stops split from creating empty files when the input is smaller than the number of chunks. Except for the round-robin form, <code>-n</code> buffers to <code>$TMPDIR</code>, normally /tmp, when it cannot work out the input size quickly, so a huge stream needs room there.</p>
+<h2>How are the pieces named?</h2>
+<p>Suffixes are two letters by default, starting at aa. <code>-a</code> changes the length, so <code>-a 4</code> gives aaaa, aaab and so on and allows far more pieces. <code>-d</code> switches to numeric suffixes starting at 0, which gives x00, x01, x02; <code>--numeric-suffixes=5</code> starts the count at 5 instead. <code>-x</code> uses hexadecimal suffixes. <code>--additional-suffix</code> appends a fixed string, so <code>split -b 10M -d --additional-suffix=.part archive.zip part-</code> writes part-00.part, part-01.part and so on.</p>
+<p>Two letters give 676 possible names, which is plenty for ordinary use and not enough for a file cut into thousands of pieces; raise <code>-a</code> before you get near that limit.</p>
+<h2>How do you put the pieces back together?</h2>
+<p>Concatenate them in name order: <code>cat part-aa part-ab part-ac &gt; archive.zip</code>. When the names use numeric suffixes, a glob still expands in the right order because the numbers are zero-padded: <code>cat part-* &gt; archive.zip</code>. With alphabetic suffixes the same glob works for up to 676 pieces. Sorting is the step to watch: a shell glob sorts by name, which is correct for the padded names split produces but wrong for names that have been renamed or numbered without padding.</p>
+<h2>What is --filter for?</h2>
+<p><code>--filter=COMMAND</code> sends each piece to a shell command instead of a file, with the file name available to the command as <code>$FILE</code>. It is a way to compress or upload each piece as it is produced without keeping the whole set on disk: <code>split -b 1G --filter='gzip &gt; $FILE.gz' dump.img chunk-</code>.</p>
+<h2>Which option does what?</h2>
+<table><thead><tr><th>Option</th><th>Effect</th></tr></thead><tbody><tr><td><code>-b SIZE</code></td><td>bytes per output file</td></tr><tr><td><code>-C SIZE</code></td><td>at most SIZE bytes of whole records per file</td></tr><tr><td><code>-l N</code></td><td>N lines per output file</td></tr><tr><td><code>-n CHUNKS</code></td><td>a fixed number of chunks, with the K/N, l/N and r/N forms</td></tr><tr><td><code>-a N</code></td><td>suffix length, default 2</td></tr><tr><td><code>-d</code>, <code>-x</code></td><td>numeric or hexadecimal suffixes</td></tr><tr><td><code>-e</code></td><td>no empty files with <code>-n</code></td></tr><tr><td><code>-t SEP</code></td><td>record separator instead of newline</td></tr><tr><td><code>--filter</code></td><td>pipe each piece through a command</td></tr><tr><td><code>-u</code></td><td>write straight through with <code>-n r/...</code></td></tr></tbody></table>
+<h2>Frequently asked questions</h2>
+<h3>Does split change the file contents?</h3>
+<p>No. The pieces are consecutive byte ranges of the input, so concatenating them in order reproduces the file exactly. That is why it works on binaries and archives, not only on text.</p>
+<h3>Can I split a file that is still being written?</h3>
+<p>You can, but the pieces only cover what had arrived when split read it. For a growing log, copy or rotate it first, or split the copy.</p>
+<h3>Why did I get fewer pieces than I expected?</h3>
+<p>Because the input was smaller than the requested chunk count or size. With <code>-n</code>, add <code>-e</code> to suppress the empty files that would otherwise appear.</p>
+<h3>How many pieces can two-letter suffixes make?</h3>
+<p>676, from aa to zz. Use <code>-a</code> for more, or <code>-d</code> for numeric names, which also sort the way you expect.</p>
+<p>
+<strong>Primary sources:</strong>
+<a href="https://man7.org/linux/man-pages/man1/split.1.html">split(1) manual page</a> <a href="https://www.gnu.org/software/coreutils/manual/html_node/split-invocation.html">GNU Coreutils manual: split invocation</a>
+</p>
+<p>
+<a class="cta" href="/tools/developer-studio/">Work with text in the free Developer Studio</a>
+</p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul>
+<li>
+<a href="/guides/tar-extract-one-file-and-list-archive-contents/">tar: extracting one file and listing contents</a>
+</li>
+<li>
+<a href="/guides/xz-compression-and-archives/">xz compression and archives</a>
+</li>
+<li>
+<a href="/guides/sha256sum-and-file-checksums/">sha256sum and file checksums</a>
+</li>
+<li>
+<a href="/guides/join-combine-two-files-on-a-common-field/">join: combining two files on a common field</a>
+</li>
+</ul>
+</main><footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer></body></html>
