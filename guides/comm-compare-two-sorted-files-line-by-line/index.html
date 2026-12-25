@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>comm: Compare Two Sorted Files Line by Line | BuyTools.si</title>
+<meta name="description" content="Use comm to find lines unique to each sorted file or common to both. Learn its three columns, -1/-2/-3 options, locale rule, examples and GNU-only flags.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://buytools.si/guides/comm-compare-two-sorted-files-line-by-line/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BuyTools.si">
+<meta property="og:title" content="comm: Compare Two Sorted Files Line by Line | BuyTools.si">
+<meta property="og:description" content="Use comm to find lines unique to each sorted file or common to both. Learn its three columns, -1/-2/-3 options, locale rule, examples and GNU-only flags.">
+<meta property="og:url" content="https://buytools.si/guides/comm-compare-two-sorted-files-line-by-line/">
+<meta property="og:image" content="https://buytools.si/assets/img/comm-workstation.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="comm: Compare Two Sorted Files Line by Line | BuyTools.si">
+<meta name="twitter:description" content="Use comm to find lines unique to each sorted file or common to both. Learn its three columns, -1/-2/-3 options, locale rule, examples and GNU-only flags.">
+<meta name="twitter:image" content="https://buytools.si/assets/img/comm-workstation.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"comm: Compare Two Sorted Files Line by Line","description":"Use comm to find lines unique to each sorted file or common to both. Learn its three columns, -1/-2/-3 options, locale rule, examples and GNU-only flags.","image":"https://buytools.si/assets/img/comm-workstation.jpg","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://buytools.si/guides/comm-compare-two-sorted-files-line-by-line/","author":{"@type":"Organization","name":"BuyTools.si"},"publisher":{"@type":"Organization","name":"BuyTools.si","url":"https://buytools.si/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://buytools.si/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://buytools.si/guides/"},{"@type":"ListItem","position":3,"name":"comm: Compare Two Sorted Files Line by Line","item":"https://buytools.si/guides/comm-compare-two-sorted-files-line-by-line/"}]}]}</script>
+<link rel="stylesheet" href="/assets/responsive-polish.css">
+<style>
+.breadcrumbs{padding:14px 24px 0;color:var(--muted,#aab5c8);font-size:14px}.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted,#748096)}.breadcrumbs a{color:var(--accent,#b7f779);text-underline-offset:3px}.breadcrumbs [aria-current=page]{color:inherit;font-weight:700}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #2a3350;padding:8px 12px;text-align:left;color:#c0cadb}th{color:#edf2ff}.hero-figure{margin:18px 0 26px}.hero-figure img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px}.hero-figure figcaption{font-size:14px;color:#a1a9bd;margin-top:8px}pre{overflow:auto;background:#111522;border:1px solid #2a3350;border-radius:10px;padding:16px;line-height:1.55;color:#edf2ff}code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<nav class="wrap breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">comm: Compare Two Sorted Files Line by Line</li></ol></nav>
+<main class="wrap">
+<h1>comm: Compare Two Sorted Files Line by Line</h1>
+<p><strong><code>comm</code> compares two sorted text files and prints three columns: lines only in the first file, lines only in the second, and lines present in both. Sort both inputs using the same locale first. Use <code>-1</code>, <code>-2</code> or <code>-3</code> to hide a column, or combine them to keep only the result you need.</strong></p>
+<figure class="hero-figure"><img src="/assets/img/comm-workstation.jpg" alt="A computer workstation with a keyboard and monitor" width="1200" height="675"><figcaption>A workstation used as an illustration for this command-line guide. Photo by Caspar Rubin, CC0 via <a href="https://commons.wikimedia.org/wiki/File:Battle-_%26_Workstation_(Unsplash).jpg" rel="noopener">Wikimedia Commons</a>.</figcaption></figure>
+<h2>What does comm compare?</h2>
+<p><code>comm</code> reads two files that are already ordered in the active locale's collating sequence. With no options, it prints three tab-separated columns: lines found only in file 1, lines found only in file 2, and lines found in both. It compares complete lines, not fields inside CSV or JSON records.</p>
+<p>For example, prepare two sorted lists:</p>
+<pre><code>printf '%s\n' apple banana pear &gt; older.txt
+printf '%s\n' banana pear plum &gt; newer.txt
+LC_ALL=C sort older.txt -o older.sorted
+LC_ALL=C sort newer.txt -o newer.sorted
+LC_ALL=C comm older.sorted newer.sorted</code></pre>
+<p>The first output column contains <code>apple</code>; the third contains <code>banana</code> and <code>pear</code>; the second contains <code>plum</code>. Blank spacing between columns is made with tabs, so redirecting output to a file preserves the column structure.</p>
+<h2>How do you print only lines unique to one file?</h2>
+<p>Each flag suppresses the column with the matching number. Combine flags to leave one column visible:</p>
+<table><thead><tr><th>Command</th><th>What remains</th></tr></thead><tbody>
+<tr><td><code>comm -23 older.sorted newer.sorted</code></td><td>Lines found only in the first file</td></tr>
+<tr><td><code>comm -13 older.sorted newer.sorted</code></td><td>Lines found only in the second file</td></tr>
+<tr><td><code>comm -12 older.sorted newer.sorted</code></td><td>Lines found in both files</td></tr>
+<tr><td><code>comm -3 older.sorted newer.sorted</code></td><td>Both unique columns, with common lines hidden</td></tr>
+</tbody></table>
+<p>These are useful for checking what changed between two user lists, package inventories, exported names or other line-oriented data. Keep the file order meaningful: swapping file 1 and file 2 swaps the first two columns.</p>
+<h2>Why do the files need to be sorted in the same locale?</h2>
+<p><code>comm</code> relies on the order of the input files to walk through them together. If they were sorted with different collation rules, a matching line can appear out of place and the output may be wrong. The POSIX specification says results are unspecified when the inputs are not ordered in the current locale.</p>
+<p>For bytewise, repeatable comparisons, sort both files and run <code>comm</code> with <code>LC_ALL=C</code>, as in the example. If you need locale-aware ordering for people, choose one locale and use it for both sort commands and for <code>comm</code>. Do not sort under one setting and compare under another.</p>
+<h2>How do you check for unsorted input?</h2>
+<p>GNU Coreutils provides <code>--check-order</code> to report input that is not in the expected order, including cases where the ordinary comparison might pair every line. It is handy when the files come from another program or a pipeline you do not control:</p>
+<pre><code>LC_ALL=C comm --check-order older.sorted newer.sorted</code></pre>
+<p><code>--check-order</code> is a GNU option, not part of the POSIX option set. The portable options are <code>-1</code>, <code>-2</code> and <code>-3</code>. GNU also offers flags such as <code>--total</code> and <code>-z</code>; check the manual for the version installed on your system before putting those in a portable script.</p>
+<h2>When should you use comm instead of diff or join?</h2>
+<p>Use <code>comm</code> when both inputs are sorted and you want a compact membership comparison: unique to the left, unique to the right, or common to both. Use <a href="/guides/diff-compare-two-files-and-read-the-output/">diff</a> when you need edit hunks showing how one file changed into another. Use <a href="/guides/join-combine-two-files-on-a-common-field/">join</a> when records should match on a selected field rather than on the whole line. The <a href="/guides/sort-text-lines-alphabetically/">sort guide</a> covers ordering text before comparisons.</p>
+<h2>What happens with duplicates or standard input?</h2>
+<p><code>comm</code> works line by line, so repeated lines are processed as repeated occurrences rather than being turned into a set automatically. If you want set-style comparison, remove duplicates with the same sorting rules before running it. POSIX also allows <code>-</code> as either file operand to read that side from standard input; the other operand should still name a sorted file.</p>
+<h2>Frequently asked questions</h2>
+<h3>Does comm compare unsorted files like diff?</h3>
+<p>No. Sort both inputs first using the same collating sequence. POSIX leaves the result unspecified when they are not ordered as required.</p>
+<h3>How do I list lines common to two files?</h3>
+<p>Run <code>comm -12 file1 file2</code> after sorting both files in the same locale. It suppresses the two unique columns and leaves the common lines.</p>
+<h3>Is --check-order portable?</h3>
+<p>No. It is a GNU Coreutils option. The POSIX flags are <code>-1</code>, <code>-2</code> and <code>-3</code>.</p>
+<h2>Which sources support this guide?</h2>
+<ul>
+<li><a href="https://pubs.opengroup.org/onlinepubs/9799919799.2024edition/utilities/comm.html" rel="noopener">The Open Group Base Specifications, POSIX.1-2024: comm</a></li>
+<li><a href="https://man7.org/linux/man-pages/man1/comm.1.html" rel="noopener">GNU Coreutils 9.12 comm(1) manual page</a></li>
+</ul>
+<p><a class="cta" href="/tools/developer-studio/">Work with text in the free Developer Studio</a></p>
+<p>More guides: <a href="/guides/">all BuyTools.si guides</a>.</p>
+<h2>Related guides</h2>
+<ul><li><a href="/guides/sort-text-lines-alphabetically/">sort: order text lines alphabetically</a></li><li><a href="/guides/diff-compare-two-files-and-read-the-output/">diff: compare two files and read the output</a></li><li><a href="/guides/join-combine-two-files-on-a-common-field/">join: combine files on a common field</a></li></ul>
+</main>
+<footer class="wrap"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer>
+</body>
+</html>
